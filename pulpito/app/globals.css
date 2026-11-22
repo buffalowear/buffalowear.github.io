@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Paleta do Púlpito: couro vinho, papel claro e dourado (igual à versão anterior). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f2ef, #120e0d);
+  --paper: light-dark(#ffffff, #1c1615);
+  --ink: light-dark(#21171a, #efe6e2);
+  --mute: light-dark(#6e6064, #b3a6a2);
+  --line: light-dark(#e7e0e1, #3a2f2c);
+  --soft: light-dark(#f8f3f1, #241c1a);
+  --leather: #4a1626;
+  --leather2: #5e1f32;
+  --gold: #c9a24a;
+  --wine: light-dark(#4a1626, #d9a3b2);
+  --goldsoft: light-dark(#fbf5e6, #2d2516);
+  --red: light-dark(#a3241f, #ff8a80);
+  --redline: light-dark(#e8b4b0, #7a2e2a);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-leather: var(--leather);
+  --color-leather2: var(--leather2);
+  --color-gold: var(--gold);
+  --color-wine: var(--wine);
+  --color-goldsoft: var(--goldsoft);
+  --color-red: var(--red);
+  --font-sans: var(--font-corpo), system-ui, sans-serif;
+  --font-serif: var(--font-titulo), Georgia, serif;
+}
+
+/* Regras gerais ficam na camada "base" para que as classes do Tailwind possam sobrepô-las. */
+@layer base {
+  * { min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 var(--font-corpo), system-ui, sans-serif;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { font-family: var(--font-titulo), Georgia, serif; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font-weight: 600; text-align: center; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn-pri { background: var(--leather); border-color: var(--leather); color: #fff; }
+  .btn-ia { background: var(--goldsoft); border-color: var(--gold); }
+  .btn-perigo { color: var(--red); border-color: var(--redline); }
+  .btn-mini { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+  .campo { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font-size: 16px; }
+  textarea.campo { line-height: 1.5; resize: vertical; }
+  .rotulo { display: block; font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+  .ajuda { font-size: 13.5px; color: var(--mute); margin: 4px 0 0; }
+  .cartao { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px #2e0c1714, 0 10px 30px -18px #2e0c1759; }
+  .aviso { background: var(--goldsoft); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+  .etiqueta { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 9px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); white-space: nowrap; }
+  .chip { min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+  .chip[aria-pressed="true"] { background: var(--leather); border-color: var(--leather); color: #fff; }
+  .justo { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  .leitura { font-family: var(--font-titulo), Georgia, serif; line-height: 1.7; }
+  .leitura p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; margin: 0 0 .85em; }
+  .leitura h3 { color: var(--wine); margin: 1.6em 0 .5em; font-size: 1.15em; }
+  .ocupado { opacity: .7; pointer-events: none; }
+}
+
+/* Barra de abas inferior */
+.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -18px #2e0c1780; }
+.abas a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--mute); font-size: 11.5px; font-weight: 600; border-radius: 14px; text-decoration: none; }
+.abas svg { width: 24px; height: 24px; }
+.abas a[aria-current="page"] { color: var(--wine); }
+.abas a[aria-current="page"]:not(.gerar) svg { background: light-dark(#f3e6ea, #3a2026); border-radius: 12px; padding: 3px 12px; width: 48px; height: 30px; box-sizing: border-box; }
+.abas .fab { display: grid; place-items: center; width: 52px; height: 52px; margin-top: -22px; border-radius: 18px; background: linear-gradient(135deg, #6a2338, #4a1626); color: #fff; box-shadow: 0 10px 22px -8px #4a1626cc; border: 3px solid var(--paper); }
+.abas .gerar[aria-current="page"] .fab { background: linear-gradient(135deg, #d6b25a, #b08a35); color: #2a1408; }
+
+/* Bíblia */
+.verso { margin: 0; padding: 3px 4px; border-radius: 6px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; cursor: pointer; }
+.verso sup { color: var(--wine); font: 600 .62em var(--font-corpo), sans-serif; margin-right: 4px; }
+.verso[data-sel="1"] { outline: 2px solid var(--gold); background: var(--goldsoft); }
+.verso i { font-style: italic; opacity: .85; }
+.comentario { font: 400 .82em/1.55 var(--font-corpo), sans-serif; color: var(--red); margin: 4px 0 10px 1.1em; padding-left: 10px; border-left: 2px solid var(--redline); text-align: justify; hyphens: auto; }
+.comentario p { margin: 0 0 .5em; }
+.comentario b { font-weight: 600; }
+.gcom { font: 600 12.5px var(--font-corpo), sans-serif; color: var(--red); background: transparent; border: 1px dashed var(--redline); border-radius: 99px; padding: 4px 10px; min-height: 30px; }
+.gcom:disabled { opacity: .6; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
