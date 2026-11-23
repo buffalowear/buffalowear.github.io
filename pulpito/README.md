@@ -1,14 +1,22 @@
 # Púlpito
 
-Aplicativo web (instalável no celular) para preparo e gestão de mensagens bíblicas de pregadores da Igreja Cristã Maranata.
+Aplicativo web (instalável no celular) de Bíblia, anotações e mensagens para pregadores da Igreja Cristã Maranata.
 
-- **Gerar mensagem** com o assistente de IA, a partir de uma passagem ou de um contexto (tópicos, mensagem resumida, mensagem completa e notas por fonte de estudo).
-- **Bíblia** (Bíblia Livre) com busca, destaques e comentário por versículo.
-- **Mensagens**: lista, leitura, edição, registro de pregações, privada/pública, PDF.
-- **Área do administrador**: linha doutrinária, textos dos comandos da IA, fontes, limites de uso, usuários e apostilas.
-- Funciona **sem internet** para ler a Bíblia e ler/editar mensagens.
+**Etapa 1 — sem inteligência artificial.** Tudo o que dependia de IA (gerar mensagens, comentários automáticos, dons espirituais) foi retirado e fica para uma segunda etapa. O código dessa parte continua no histórico do repositório.
 
-> Esta pasta (`pulpito/`) é um projeto separado do site da loja que está na raiz do repositório. Ela **não deve ser juntada ao ramo principal** do site: a loja é publicada pelo GitHub Pages, que não roda este tipo de aplicativo. O ideal é mover esta pasta para um repositório próprio.
+## O que o app faz
+
+- **Bíblia** com escolha da versão: Bíblia Livre (base Almeida), King James (inglês), hebraico (Antigo Testamento) e grego (Novo Testamento). Dá para comparar duas versões, uma abaixo da outra.
+- **Títulos de seção** em toda a Bíblia (3.976 títulos escritos para o Púlpito) e cada versículo em uma linha.
+- **Hebraico** com transliteração (como se lê) e o português embaixo.
+- **Referências cruzadas** de cada versículo, separadas em Antigo e Novo Testamento, com o texto e o contexto de cada uma. Sem interpretação.
+- **Marca-texto**, **anotação por versículo** (digitada ou à mão) e **cartão de versículo** para compartilhar como imagem.
+- **Apostilas da ICM** ao lado do texto: os trechos das apostilas que citam o capítulo aberto.
+- **Mensagens**: título, tema, textos usados com marca-texto, texto digitado e folha de **escrita à mão** (dedo ou Apple Pencil), registro de pregações, privada ou pública, PDF.
+- **Busca** na Bíblia e nas mensagens por palavra.
+- **Sem internet**: Bíblia e mensagens continuam disponíveis; o que for alterado sincroniza depois.
+
+> Esta pasta (`pulpito/`) é um projeto separado do site da loja que está na raiz do repositório. **Não junte este ramo ao ramo principal.** Para publicar, o Púlpito precisa de um repositório só dele (seção 4).
 
 ---
 
@@ -16,175 +24,143 @@ Aplicativo web (instalável no celular) para preparo e gestão de mensagens bíb
 
 | Serviço | Para quê | Custo |
 |---|---|---|
-| [Supabase](https://supabase.com) | Banco de dados e login | Plano gratuito serve para começar. Ele **pausa o projeto após cerca de uma semana sem uso** (reativa-se pelo painel). |
-| [Anthropic](https://console.anthropic.com) | A IA que escreve | **Pago por uso**, separado de qualquer assinatura do Claude. Precisa de cartão e créditos. |
-| [Vercel](https://vercel.com) | Colocar o app na internet | Plano gratuito (Hobby) é **só para uso não comercial**. |
-| Node.js 20 ou mais novo | Rodar no seu computador | Gratuito |
+| [Supabase](https://supabase.com) | Banco de dados e login | Plano gratuito (até 2 projetos). Ele **pausa o projeto após cerca de uma semana sem uso**; reativa-se pelo painel. |
+| GitHub | Guardar o código e hospedar o site (GitHub Pages) | Gratuito |
+
+Não há mais servidor próprio nem conta de IA: o app é um conjunto de arquivos (site estático) que fala direto com o Supabase.
 
 ---
 
 ## 2. Configurar o Supabase
 
-1. Entre em supabase.com e crie um projeto (**New project**). Anote a senha do banco.
-2. No menu, abra **SQL Editor** → **New query**.
-3. Abra o arquivo `supabase/schema.sql` deste projeto, copie tudo, cole no editor e clique em **Run**. Isso cria as tabelas e as regras de acesso.
-4. Faça o mesmo com `supabase/fontes.sql` (cadastra as 18 fontes de estudo).
-5. Abra **Project Settings → API** e copie três valores:
-   - **Project URL**
-   - chave **anon / public**
-   - chave **service_role** (secreta: dá acesso total ao banco; nunca coloque no navegador nem publique)
-6. Abra **Authentication → URL Configuration**:
-   - **Site URL**: o endereço do app (ex.: `https://pulpito.vercel.app`). Para testar no computador, `http://localhost:3000`.
-   - **Redirect URLs**: adicione os dois endereços acima.
+1. Crie um projeto em supabase.com (**New project**).
+2. Abra **SQL Editor** → **New query**, cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**.
+3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon / public**.
+4. Em **Authentication → URL Configuration**, coloque o endereço do app em **Site URL** e em **Redirect URLs** (para testar no computador, `http://localhost:3000`).
 
-Por padrão o Supabase exige que o usuário **confirme o e-mail** ao criar a conta. O envio de e-mails do plano gratuito é limitado a poucas mensagens por hora; para muitos cadastros, configure um serviço de e-mail próprio em **Authentication → Emails → SMTP Settings**.
+Por padrão o Supabase exige que o usuário confirme o e-mail ao criar a conta. O envio de e-mails do plano gratuito é limitado a poucas mensagens por hora.
 
-### Login com Google
-
-1. No [Google Cloud Console](https://console.cloud.google.com), crie um projeto → **APIs e serviços → Tela de consentimento OAuth** (tipo Externo; preencha nome do app e e-mail).
-2. **Credenciais → Criar credenciais → ID do cliente OAuth** → tipo **Aplicativo da Web**.
-3. Em **URIs de redirecionamento autorizados**, cole o endereço que o Supabase mostra em **Authentication → Sign In / Providers → Google** (termina em `/auth/v1/callback`).
-4. Copie o **Client ID** e o **Client Secret** do Google para essa mesma tela do Supabase, ative o provedor e salve.
-
-Se não quiser o login com Google agora, pule esta parte: o botão aparece, mas só funciona depois de configurado.
+**Login com Google (opcional):** no Google Cloud Console crie um ID de cliente OAuth do tipo "Aplicativo da Web", com o endereço de retorno que o Supabase mostra em **Authentication → Sign In / Providers → Google**; depois copie o Client ID e o Client Secret para essa tela.
 
 ---
 
-## 3. Variáveis de ambiente
-
-São as "senhas" que o app usa para falar com os serviços. Copie `.env.example` para `.env.local` e preencha:
-
-| Variável | Onde pegar | Vai para o navegador? |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → Project URL | Sim (é pública) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → chave anon/public | Sim (é pública) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → chave service_role | **Não. Só no servidor.** |
-| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys | **Não. Só no servidor.** |
-| `IA_SIMULADA` | Coloque `1` para testar sem gastar (textos de exemplo). Deixe vazio no site publicado. | Não |
-
-O arquivo `.env.local` nunca vai para o GitHub (está no `.gitignore`).
-
----
-
-## 4. Rodar no computador
+## 3. Rodar no computador
 
 ```bash
 cd pulpito
+cp .env.example .env.local    # preencha com a URL e a chave anon do Supabase
 npm install
 npm run dev
 ```
 
-Abra http://localhost:3000. O uso sem internet (service worker) só liga na versão publicada ou com `npm run build && npm run start`.
+Abra http://localhost:3000.
+
+| Variável | O que é |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Endereço do projeto no Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública "anon" |
+| `NEXT_PUBLIC_BASE_PATH` | Subpasta do site (ex.: `/pulpito`). Vazio se ficar na raiz. |
+
+As duas chaves do Supabase são públicas por natureza. Quem protege os dados são as regras de acesso do banco (`supabase/schema.sql`), testadas em `tests/banco.test.ts`. A chave `service_role` **não é usada** pelo app: não a coloque em lugar nenhum.
+
+---
+
+## 4. Publicar (GitHub Pages)
+
+1. No GitHub, crie um repositório vazio chamado `pulpito`.
+2. Copie para ele o conteúdo desta pasta `pulpito/` (os arquivos ficam na raiz do repositório novo).
+3. Copie `hospedagem/github-pages.yml` para `.github/workflows/publicar.yml`.
+4. No repositório: **Settings → Pages → Source: GitHub Actions**.
+5. **Settings → Secrets and variables → Actions → Variables**: crie `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+6. Envie para o ramo `main`. Em alguns minutos o app fica em `https://SEU-USUARIO.github.io/pulpito/`.
+7. Volte ao Supabase e coloque esse endereço em **Site URL** e **Redirect URLs**.
+
+Qualquer outra hospedagem de arquivos estáticos serve (Netlify, Cloudflare Pages, Vercel): rode `npm run build` e publique a pasta `out/`.
 
 ---
 
 ## 5. Tornar-se administrador
 
-1. Crie a sua conta pelo próprio app (e confirme o e-mail).
-2. No Supabase, **SQL Editor**, rode (com o seu e-mail):
+1. Crie a sua conta pelo app e confirme o e-mail.
+2. No Supabase, **SQL Editor**:
 
 ```sql
 select public.tornar_admin('seu-email@exemplo.com');
 ```
 
-3. Saia e entre de novo no app. Aparece o atalho **Administrador** no início e no Perfil.
-
-Essa função só roda pelo painel do Supabase; nenhum usuário consegue chamá-la pelo app.
+3. Saia e entre de novo. Em **Perfil** aparece a **Área do administrador** (usuários e apostilas).
 
 ---
 
-## 6. Publicar na Vercel
+## 6. Apostilas
 
-1. Entre em vercel.com com a sua conta do GitHub → **Add New → Project** → escolha o repositório.
-2. Em **Root Directory**, clique em **Edit** e selecione a pasta **`pulpito`**. (Sem isso a Vercel tenta publicar o site da loja.)
-3. Se o código ainda estiver num ramo que não é o principal, indique esse ramo como o de produção nas configurações do projeto na Vercel (opção de ramo de produção, em inglês *Production Branch*).
-4. Em **Environment Variables**, cadastre as quatro variáveis da seção 3 (sem `IA_SIMULADA`).
-5. Clique em **Deploy**. Ao terminar, a Vercel mostra o endereço do app.
-6. Volte ao Supabase (**Authentication → URL Configuration**) e coloque esse endereço em **Site URL** e em **Redirect URLs**.
+Em **Perfil → Área do administrador → Apostilas → Enviar apostilas**, escolha os arquivos (PDF, DOCX ou TXT). A leitura é feita no próprio aparelho, sem limite de tamanho. Cada apostila é dividida em trechos, e o app anota quais capítulos da Bíblia cada trecho cita. Na leitura, o botão **Apostilas** mostra os trechos que citam o capítulo aberto.
 
-**Tempo de geração:** uma mensagem completa leva de 1 a 3 minutos. As rotas já pedem o tempo máximo (300 segundos). Se a Vercel cortar antes disso no seu plano, procure nas configurações do projeto a opção **Fluid Compute** (que aumenta o tempo permitido) e ative-a.
+- As apostilas ficam **visíveis a todos os usuários**. Envie só material que a igreja pode divulgar; não envie livros comerciais (dicionários, atlas, comentários de editoras).
+- PDF escaneado (só imagem) não tem texto para ler.
+- Arquivos `.doc` antigos precisam ser salvos como `.docx`.
 
 ---
 
-## 7. Apostilas da ICM
+## 7. Bíblias e licenças
 
-As apostilas servem só de referência de estilo e conteúdo para a geração de mensagens. Os usuários não as veem, e os comentários da Bíblia nunca as usam.
+| Versão | Licença |
+|---|---|
+| Bíblia Livre (Almeida 1819, rev. 2018) | Creative Commons Atribuição 4.0 Brasil |
+| King James Version (1769) | Domínio público |
+| Hebraico — Westminster Leningrad Codex | Uso livre |
+| Grego — Textus Receptus (1550) | Domínio público |
 
-- **Pelo app:** Administrador → Apostilas → Enviar (PDF, DOCX ou TXT, até 4 MB cada).
-- **Pelo computador** (arquivos grandes ou muitos de uma vez):
+**Almeida Revista e Corrigida, Revista e Atualizada e King James em português não estão no app** porque pertencem à Sociedade Bíblica do Brasil e a outras editoras. Com a licença por escrito, basta gerar o arquivo da versão no mesmo formato em `public/dados/` e acrescentar uma linha em `lib/versoes.ts`.
+
+Os títulos de seção foram escritos para o Púlpito, com palavras próprias, e ficam em `dados-fonte/titulos/`. As referências cruzadas vêm do OpenBible.info (CC BY). Para refazer os arquivos de dados: `npm run dados`.
+
+Limitações conhecidas: a numeração do hebraico difere do português em alguns pontos (títulos dos Salmos, Joel, Malaquias); a transliteração é automática e aproximada; o texto grego vem sem acentos.
+
+---
+
+## 8. Instalar no celular
+
+- **Android (Chrome):** três pontinhos ⋮ → **Adicionar à tela inicial**.
+- **iPhone/iPad (Safari):** **Compartilhar** → **Adicionar à Tela de Início**.
+
+A Bíblia Livre e os títulos ficam guardados na instalação. As outras versões e as referências cruzadas são guardadas na primeira vez que você as abre com internet.
+
+---
+
+## 9. Cuidados
+
+- **Dados pessoais (LGPD):** cargo e igreja indicam a religião da pessoa, que a lei trata como dado sensível. O app pede o aceite no cadastro e tem uma página de privacidade (`components/Privacidade.tsx`). **Revise esse texto** e inclua um contato seu.
+- **Escrita à mão não entra na busca.** A busca acha o que foi digitado, o título, o tema e os textos bíblicos.
+- **Conflito offline:** se a mesma mensagem for editada em dois aparelhos sem internet, vale a edição mais recente.
+
+---
+
+## 10. Testes
 
 ```bash
-npm run apostilas -- "C:\caminho\da\pasta"
-npm run apostilas -- "C:\caminho\da\pasta" --substituir   # troca as que têm o mesmo nome
+npm test        # 38 testes
+npm run lint
 ```
 
-PDF escaneado (só imagem, sem texto selecionável) não pode ser lido. A busca usa palavras-chave e as referências bíblicas citadas em cada trecho.
+- `tests/banco.test.ts` — regras de acesso do `schema.sql` num Postgres de verdade em memória: mensagem privada × pública, notas e pregações que não vazam, só o admin envia apostilas e bloqueia usuários.
+- `tests/unidades.test.ts` — referências bíblicas, versões, títulos (todo capítulo tem), referências cruzadas, transliteração, apostilas.
 
 ---
 
-## 8. Bíblia
-
-O texto é a **Bíblia Livre** (Almeida 1819, revisão 2018), licença Creative Commons Atribuição 4.0, obtida do repositório `midvash/bible-data`. O crédito aparece no app. O arquivo já vem pronto em `public/biblia.json`; para baixar de novo:
-
-```bash
-npm run biblia
-```
-
-As citações das mensagens são sempre tiradas desse texto: a IA escreve só a referência, e o app coloca o versículo.
-
----
-
-## 9. Instalar no celular
-
-Abra o endereço do app no celular e entre na sua conta.
-
-- **Android (Chrome):** toque nos três pontinhos ⋮ → **Adicionar à tela inicial** (ou **Instalar app**).
-- **iPhone/iPad (Safari):** toque em **Compartilhar** → **Adicionar à Tela de Início**.
-
-Depois de instalado e aberto uma vez com internet, a Bíblia e as suas mensagens ficam no aparelho. Sem conexão dá para ler a Bíblia e ler/editar mensagens; as alterações sincronizam quando a internet voltar. Gerar com o assistente sempre precisa de internet.
-
----
-
-## 10. Custo e segurança — leia antes de convidar pessoas
-
-- **Limite diário:** em Administrador → Limites, defina quantas mensagens e consultas cada usuário pode fazer por dia (padrão: 5 mensagens e 40 consultas). É isso que impede a conta da IA de disparar. O administrador não tem limite.
-- **Modelo de IA:** o padrão é o Claude Opus 5.5 (melhor qualidade). Na mesma tela dá para trocar por um modelo mais barato, separadamente para mensagens e para consultas.
-- **Teto de gastos:** defina também um limite mensal no painel da Anthropic (Settings → Limits). É a proteção final.
-- **Chaves:** a chave da Anthropic e a `service_role` do Supabase ficam só no servidor. Se alguma vazar, gere outra no painel do serviço.
-- **Comandos da IA (prompts):** ficam no servidor; o navegador envia só os campos do formulário.
-- **Dados pessoais (LGPD):** cargo e igreja indicam a religião da pessoa, que a lei trata como dado sensível. O app pede o aceite no cadastro e tem uma página de privacidade (`components/Privacidade.tsx`) — **revise esse texto** e inclua um contato seu.
-- **Direitos autorais:** as notas impressas das Bíblias de estudo não são transcritas; a IA escreve com palavras próprias na linha de cada obra. As apostilas são material da igreja: envie só o que você tem autorização para usar.
-- **Revisão humana:** a IA pode errar fatos históricos e referências. Confira antes de pregar.
-
----
-
-## 11. Testes
-
-```bash
-npm test        # 58 testes
-npm run lint    # verificação do código
-```
-
-- `tests/rotas.test.ts` — rotas do servidor: geração, limite diário, cache de comentários, permissões de administrador.
-- `tests/banco.test.ts` — regras de acesso do `schema.sql` num Postgres de verdade em memória: mensagem privada × pública, orientações internas que não vazam, usuário que não consegue virar admin.
-- `tests/unidades.test.ts` — leitura de referências bíblicas, citações e formato da mensagem.
-
-Os testes não usam internet nem gastam com a IA.
-
----
-
-## 12. Estrutura
+## 11. Estrutura
 
 ```
-app/            página única do app, manifesto e rotas do servidor (app/api)
-components/     telas: Início, Mensagens, Leitura, Editor, Gerar, Bíblia, Perfil, Admin
-lib/            funções compartilhadas (Bíblia, formato da mensagem, tipos)
-lib/cliente/    navegador: login, armazenamento offline, fila de sincronização, PDF
-lib/servidor/   servidor: IA, prompts, limites de uso, apostilas
-prompts/        textos padrão dos comandos da IA (doutrina, estilo, simbologia, fontes)
-public/         Bíblia, ícones e service worker (uso offline)
-scripts/        importar a Bíblia e indexar apostilas
-supabase/       schema.sql (tabelas e regras) e fontes.sql (18 fontes)
-tests/          testes
-referencia/     pulpito.html, a versão anterior usada como base
+app/              página única do app e estilos
+components/       telas: Início, Bíblia, Painéis, Lousa (escrita à mão), Cartão, Mensagens, Perfil, Admin
+lib/              Bíblia, versões, textos usados, apostilas
+lib/cliente/      login, dados offline e sincronização, PDF
+public/           Bíblia Livre, dados (versões, títulos, referências), ícones, service worker
+dados-fonte/      títulos de seção escritos para o app
+scripts/          importar a Bíblia Livre e preparar os demais dados
+supabase/         schema.sql (tabelas e regras de acesso)
+hospedagem/       receita de publicação no GitHub Pages
+design-systems/   referências de design (cartão de versículo)
+referencia/       pulpito.html, a versão anterior
+tests/            testes
 ```

@@ -5,22 +5,21 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "biblia": "node scripts/importar-biblia.mjs",
-    "apostilas": "tsx scripts/indexar-apostilas.ts"
+    "dados": "node scripts/preparar-dados.mjs",
+    "biblia": "node scripts/importar-biblia.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.12.0",
     "@supabase/supabase-js": "^2.119.2",
+    "html-to-image": "^1.11.13",
     "idb-keyval": "^6.3.0",
     "jspdf": "^4.2.1",
     "mammoth": "^1.13.0",
     "next": "16.4.6",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "unpdf": "^1.9.1"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",
@@ -31,7 +30,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.1"
   }

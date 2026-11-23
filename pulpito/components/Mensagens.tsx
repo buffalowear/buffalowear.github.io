@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { norm } from '@/lib/biblia';
-import { ROTULO_SITUACAO, SITUACOES, type Mensagem } from '@/lib/tipos';
+import { rotuloChave } from '@/lib/textos';
+import { CORES, ROTULO_SITUACAO, SITUACOES, type Mensagem } from '@/lib/tipos';
 import { novaMensagem, salvarMensagem, useDados } from '@/lib/cliente/dados';
 import { pref } from '@/lib/cliente/local';
 import { Cabecalho, Carregando } from './Cabecalho';
@@ -10,7 +11,15 @@ import { IcoCadeado, IcoGlobo } from './Icones';
 
 const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
-/** Lista de mensagens: índice, busca, filtro por série e por situação. */
+/** Trecho do texto em volta da palavra buscada. */
+function trecho(texto: string, q: string): string {
+  const i = norm(texto).indexOf(q);
+  if (i < 0 || !q) return '';
+  const ini = Math.max(0, i - 50), fim = Math.min(texto.length, i + q.length + 70);
+  return (ini > 0 ? '…' : '') + texto.slice(ini, fim).replace(/\s+/g, ' ') + (fim < texto.length ? '…' : '');
+}
+
+/** Lista de mensagens: busca por palavra, filtro por série e por situação. */
 export function Mensagens() {
   const { perfil } = useApp();
   const dados = useDados();
@@ -21,35 +30,32 @@ export function Mensagens() {
 
   const base = useMemo(() => dados.mensagens.filter((m) => (quais === 'minhas' ? m.autor_id === perfil.id : m.autor_id !== perfil.id && m.visibilidade === 'publica')), [dados.mensagens, quais, perfil.id]);
   const series = useMemo(() => [...new Set(base.map((m) => m.serie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')), [base]);
-  const lista = useMemo(() => {
-    const q = norm(busca.trim());
-    return base.filter((m) => {
-      if (serie && m.serie !== serie) return false;
-      if (situacao && m.situacao !== situacao) return false;
-      if (!q) return true;
-      const c = m.conteudo;
-      return norm([m.titulo, m.passagem, m.serie, m.autor_linha, c.tema, c.topicos, c.resumida].join(' ')).includes(q);
-    }).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em));
-  }, [base, busca, serie, situacao]);
+  const q = norm(busca.trim());
+  const lista = useMemo(() => base.filter((m) => {
+    if (serie && m.serie !== serie) return false;
+    if (situacao && m.situacao !== situacao) return false;
+    if (!q) return true;
+    return norm([m.titulo, m.tema, m.serie, m.autor_linha, m.conteudo.texto, m.conteudo.refs.map((r) => rotuloChave(r.ref)).join(' ')].join(' ')).includes(q);
+  }).sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em)), [base, q, serie, situacao]);
 
   function criar() {
-    const m = novaMensagem(perfil.id, { titulo: 'Nova mensagem' });
+    const m = novaMensagem(perfil.id);
     salvarMensagem(m);
-    ir(`/mensagens/${m.id}/editar`);
+    ir(`/mensagens/${m.id}`);
   }
 
   return (
     <>
       <Cabecalho titulo="Mensagens" sub={`${lista.length} ${lista.length === 1 ? 'mensagem' : 'mensagens'}`}>
-        <button type="button" className="btn btn-mini border-gold bg-transparent text-white" onClick={criar}>+ Nova</button>
+        <button type="button" className="btn btn-pri btn-mini" onClick={criar}>+ Nova</button>
       </Cabecalho>
-      <main className="mx-auto flex max-w-3xl flex-col gap-3 p-4">
+      <main className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pb-6 pt-2">
+        <input className="campo" type="search" placeholder="Buscar por palavra, título, tema ou texto bíblico" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar mensagens" />
         <div className="flex gap-2" role="group" aria-label="Quais mensagens">
-          {(['minhas', 'publicas'] as const).map((q) => (
-            <button key={q} type="button" className="chip flex-1" aria-pressed={quais === q} onClick={() => { setQuais(q); pref.gravar('lista-quais', q); setSerie(''); }}>{q === 'minhas' ? 'Minhas' : 'Públicas de outros'}</button>
+          {(['minhas', 'publicas'] as const).map((k) => (
+            <button key={k} type="button" className="chip flex-1" aria-pressed={quais === k} onClick={() => { setQuais(k); pref.gravar('lista-quais', k); setSerie(''); }}>{k === 'minhas' ? 'Minhas' : 'Públicas'}</button>
           ))}
         </div>
-        <input className="campo" type="search" placeholder="Buscar por título, passagem, tema…" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar mensagens" />
         <div className="flex gap-2">
           <select className="campo" value={serie} onChange={(e) => setSerie(e.target.value)} aria-label="Filtrar por série">
             <option value="">Todas as séries</option>{series.map((s) => <option key={s}>{s}</option>)}
@@ -60,34 +66,40 @@ export function Mensagens() {
         </div>
         {!dados.pronto ? <Carregando /> : !lista.length ? (
           <div className="cartao text-center">
-            <p className="m-0 text-mute">{base.length ? 'Nenhuma mensagem com esses filtros.' : quais === 'minhas' ? 'Você ainda não tem mensagens.' : 'Ainda não há mensagens públicas de outros pregadores.'}</p>
-            {quais === 'minhas' && !base.length ? <a href="#/gerar" className="btn btn-ia mt-3 no-underline">✦ Gerar a primeira mensagem</a> : null}
+            <p className="m-0 text-mute">{base.length ? 'Nenhuma mensagem com essa busca.' : quais === 'minhas' ? 'Você ainda não tem mensagens.' : 'Ainda não há mensagens públicas de outros pregadores.'}</p>
+            {quais === 'minhas' && !base.length ? <button type="button" className="btn btn-pri mt-3" onClick={criar}>Escrever a primeira</button> : null}
           </div>
         ) : (
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
-            {lista.map((m, i) => <Item key={m.id} m={m} n={i + 1} minha={m.autor_id === perfil.id} pendente={dados.fila.salvar.includes(m.id)} />)}
+            {lista.map((m) => <Item key={m.id} m={m} minha={m.autor_id === perfil.id} pendente={dados.fila.salvar.includes(m.id)} q={q} />)}
           </ol>
         )}
+        <p className="ajuda text-center">A busca encontra o que foi digitado. O que foi escrito à mão não entra na busca.</p>
       </main>
     </>
   );
 }
 
-function Item({ m, n, minha, pendente }: { m: Mensagem; n: number; minha: boolean; pendente: boolean }) {
+function Item({ m, minha, pendente, q }: { m: Mensagem; minha: boolean; pendente: boolean; q: string }) {
+  const achado = q ? trecho(m.conteudo.texto, q) : '';
   return (
     <li>
-      <a href={`#/mensagens/${m.id}`} className="cartao flex gap-3 no-underline">
-        <span className="w-7 flex-none pt-0.5 text-right text-[15px] font-semibold text-gold">{n}</span>
-        <span className="flex-1">
-          {m.serie ? <span className="block text-[12.5px] font-semibold uppercase tracking-wide text-gold">{m.serie}</span> : null}
-          <b className="block text-[18px] leading-tight" style={{ fontFamily: 'var(--font-titulo)' }}>{m.titulo || 'Sem título'}</b>
-          <span className="block text-[14.5px] italic text-mute">{m.passagem || 'Sem passagem'}</span>
-          <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <span className="etiqueta">{ROTULO_SITUACAO[m.situacao]}</span>
-            <span className="etiqueta inline-flex items-center gap-1">{m.visibilidade === 'publica' ? <IcoGlobo className="h-3.5 w-3.5" /> : <IcoCadeado className="h-3.5 w-3.5" />}{m.visibilidade === 'publica' ? 'Pública' : 'Privada'}</span>
-            {pendente ? <span className="etiqueta">Aguardando envio</span> : null}
-            <span className="text-[12.5px] text-mute">{minha ? dataBR(m.atualizado_em) : m.autor_linha || 'Autor não informado'}</span>
+      <a href={`#/mensagens/${m.id}`} className="cartao block no-underline">
+        {m.serie ? <span className="rot block">{m.serie}</span> : null}
+        <b className="block text-[19px] leading-tight">{m.titulo || 'Sem título'}</b>
+        {m.tema ? <span className="block text-[14.5px] italic text-mute">{m.tema}</span> : null}
+        {achado ? <span className="mt-1 block text-[14px]">{achado}</span> : null}
+        {m.conteudo.refs.length ? (
+          <span className="mt-2 flex flex-wrap gap-1.5">
+            {m.conteudo.refs.slice(0, 6).map((r) => <span key={r.ref} className="rounded px-1.5 py-0.5 text-[12.5px]" style={{ background: CORES[r.cor] || CORES.am }}>{rotuloChave(r.ref)}</span>)}
           </span>
+        ) : null}
+        <span className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="etiqueta">{ROTULO_SITUACAO[m.situacao]}</span>
+          <span className="etiqueta inline-flex items-center gap-1">{m.visibilidade === 'publica' ? <IcoGlobo className="h-3 w-3" /> : <IcoCadeado className="h-3 w-3" />}{m.visibilidade === 'publica' ? 'Pública' : 'Privada'}</span>
+          {m.conteudo.tracos.length ? <span className="etiqueta">À mão</span> : null}
+          {pendente ? <span className="etiqueta">Aguardando envio</span> : null}
+          <span className="rot !tracking-normal">{minha ? dataBR(m.atualizado_em) : m.autor_linha || 'Autor não informado'}</span>
         </span>
       </a>
     </li>

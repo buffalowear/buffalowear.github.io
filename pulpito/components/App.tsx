@@ -2,18 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { Perfil } from '@/lib/tipos';
-import { iniciarDados, limparDados, sincronizar } from '@/lib/cliente/dados';
+import { BASE } from '@/lib/cliente/bibliaDados';
+import { iniciarDados, limparDados, novaMensagem, salvarMensagem, sincronizar } from '@/lib/cliente/dados';
 import { pref } from '@/lib/cliente/local';
 import { semSupabase, supa } from '@/lib/cliente/supabase';
 import { AppCtx, ir } from './contexto';
 import { Carregando } from './Cabecalho';
-import { IcoBiblia, IcoGerar, IcoInicio, IcoMensagens, IcoPerfil } from './Icones';
+import { IcoBiblia, IcoInicio, IcoMais, IcoMensagens, IcoPerfil } from './Icones';
 import { CompletarPerfil, Entrar, NovaSenha } from './Entrar';
 import { Inicio } from './Inicio';
 import { Mensagens } from './Mensagens';
-import { Leitura } from './Leitura';
-import { Editor } from './Editor';
-import { Gerar } from './Gerar';
+import { Mensagem } from './Mensagem';
 import { Biblia } from './Biblia';
 import { TelaPerfil } from './TelaPerfil';
 import { Admin } from './Admin';
@@ -46,9 +45,9 @@ export function App() {
     window.addEventListener('online', rede);
     window.addEventListener('offline', rede);
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+      navigator.serviceWorker.register(`${BASE}/sw.js`).then(() => navigator.serviceWorker.ready).then((reg) => {
         // avisa o service worker dos arquivos já carregados, para ele guardar para uso offline
-        const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin + '/_next/static/'));
+        const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin + BASE + '/'));
         reg.active?.postMessage({ tipo: 'guardar', urls });
       }).catch(() => {});
     }
@@ -104,11 +103,9 @@ export function App() {
   else if (!perfil.aceite_privacidade) tela = <CompletarPerfil />;
   else {
     const partes = rota.split('/').filter(Boolean);
-    const [modulo, a, b] = partes;
-    if (modulo === 'mensagens' && a && b === 'editar') tela = <Editor id={a} />;
-    else if (modulo === 'mensagens' && a) tela = <Leitura id={a} />;
+    const [modulo, a] = partes;
+    if (modulo === 'mensagens' && a) tela = <Mensagem key={a} id={a} />;
     else if (modulo === 'mensagens') tela = <Mensagens />;
-    else if (modulo === 'gerar') tela = <Gerar />;
     else if (modulo === 'biblia') tela = <Biblia alvo={partes.slice(1).map(Number)} />;
     else if (modulo === 'perfil') tela = <TelaPerfil />;
     else if (modulo === 'admin') tela = perfil.papel === 'admin' ? <Admin /> : <Inicio />;
@@ -120,22 +117,22 @@ export function App() {
   return (
     <AppCtx.Provider value={ctx}>
       {!online ? (
-        <p className="sticky top-0 z-40 m-0 bg-[#2a1408] px-3 py-1.5 text-center text-[13px] text-[#f3d9a0]" role="status">
-          Sem internet — você pode ler a Bíblia e ler/editar suas mensagens. Gerar com o assistente precisa de conexão.
+        <p className="rot sticky top-0 z-40 m-0 bg-escuro px-3 py-2 text-center !text-[#fdf5df] !tracking-[.1em]" role="status">
+          Sem internet — a Bíblia e as suas mensagens continuam disponíveis
         </p>
       ) : null}
-      <div className="min-h-dvh pb-[92px]">{tela}</div>
+      <div className="min-h-dvh pb-[88px]">{tela}</div>
       {mostrarAbas ? (
         <nav className="abas" aria-label="Navegação principal">
           <a href="#/" aria-current={aba === '/' ? 'page' : undefined}><IcoInicio />Início</a>
-          <a href="#/mensagens" aria-current={aba === '/mensagens' ? 'page' : undefined}><IcoMensagens />Mensagens</a>
-          <a href="#/gerar" className="gerar" aria-current={aba === '/gerar' ? 'page' : undefined}><span className="fab"><IcoGerar /></span>Gerar</a>
           <a href="#/biblia" aria-current={aba === '/biblia' ? 'page' : undefined}><IcoBiblia />Bíblia</a>
+          <a href="#/mensagens" onClick={(e) => { e.preventDefault(); const m = novaMensagem(perfil.id); salvarMensagem(m); ir(`/mensagens/${m.id}`); }} aria-label="Nova mensagem"><span className="fab"><IcoMais /></span>Nova</a>
+          <a href="#/mensagens" aria-current={aba === '/mensagens' ? 'page' : undefined}><IcoMensagens />Mensagens</a>
           <a href="#/perfil" aria-current={aba === '/perfil' || aba === '/admin' ? 'page' : undefined}><IcoPerfil />Perfil</a>
         </nav>
       ) : null}
       {toast ? (
-        <div role="status" className="fixed bottom-[104px] left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-xl bg-[#21171a] px-4 py-2.5 text-center text-[15px] text-white shadow-lg">{toast}</div>
+        <div role="status" className="rot fixed bottom-[100px] left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 rounded-full bg-escuro px-5 py-3 text-center !text-[#fdf5df] !tracking-[.1em] shadow-lg">{toast}</div>
       ) : null}
     </AppCtx.Provider>
   );
@@ -144,7 +141,7 @@ export function App() {
 function Bloqueado() {
   return (
     <main className="mx-auto max-w-md p-6 pt-16 text-center">
-      <h1 className="text-3xl text-wine">Acesso bloqueado</h1>
+      <h1 className="text-3xl">Acesso bloqueado</h1>
       <p className="mt-3">O administrador bloqueou o seu acesso ao Púlpito. Se achar que foi um engano, fale com ele.</p>
       <button type="button" className="btn mt-4" onClick={() => supa().auth.signOut().then(() => location.reload())}>Sair</button>
     </main>
@@ -154,7 +151,7 @@ function Bloqueado() {
 function SemConfiguracao() {
   return (
     <main className="mx-auto max-w-lg p-6 pt-16">
-      <h1 className="text-3xl text-wine">Púlpito</h1>
+      <h1 className="text-3xl">Púlpito</h1>
       <p className="mt-3">Falta configurar o Supabase. Crie o arquivo <code>.env.local</code> na pasta do projeto com as variáveis <code>NEXT_PUBLIC_SUPABASE_URL</code> e <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> e reinicie. O passo a passo está no <code>README.md</code>.</p>
     </main>
   );

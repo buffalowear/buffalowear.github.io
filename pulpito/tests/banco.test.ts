@@ -35,14 +35,13 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync('supabase/schema.sql', 'utf8'));
   await db.exec(readFileSync('supabase/schema.sql', 'utf8')); // pode rodar duas vezes sem erro
-  await db.exec(readFileSync('supabase/fontes.sql', 'utf8'));
   await db.exec(`
     insert into auth.users (id, email, raw_user_meta_data) values
       ('${ANA}', 'ana@teste.com', '{"nome":"Ana"}'), ('${BETO}', 'beto@teste.com', '{"full_name":"Beto"}'), ('${CAIO}', 'caio@teste.com', '{}');
     update public.perfis set cargo = 'Pastor', igreja = 'ICM Central' where id = '${ANA}';
   `);
   await como(ANA, `insert into mensagens (id, titulo, visibilidade) values ('${MSG_PRIVADA}', 'Privada da Ana', 'privada'), ('${MSG_PUBLICA}', 'Pública da Ana', 'publica')`);
-  await como(ANA, `insert into mensagens_orientacoes (mensagem_id, dados) values ('${MSG_PUBLICA}', '{"dons":"segredo do autor"}')`);
+  await como(ANA, `insert into notas (ref, texto) values ('42.2.16', 'nota particular da Ana')`);
   await como(ANA, `insert into pregacoes (mensagem_id, data, igreja) values ('${MSG_PUBLICA}', '2026-01-04', 'ICM Central')`);
 });
 
@@ -85,13 +84,20 @@ describe('visibilidade das mensagens', () => {
   it('ninguém cria mensagem em nome de outra pessoa', async () => {
     await falha(BETO, `insert into mensagens (autor_id, titulo) values ('${ANA}', 'falsa')`);
   });
-  it('as orientações internas e as pregações da mensagem pública não aparecem para os outros', async () => {
-    expect(await como(BETO, 'select * from mensagens_orientacoes')).toHaveLength(0);
+  it('as pregações e as notas de versículo do autor não aparecem para os outros', async () => {
     expect(await como(BETO, 'select * from pregacoes')).toHaveLength(0);
-    expect(await como(ANA, 'select * from mensagens_orientacoes')).toHaveLength(1);
+    expect(await como(BETO, 'select * from notas')).toHaveLength(0);
     expect(await como(ANA, 'select * from pregacoes')).toHaveLength(1);
-    await falha(BETO, `insert into mensagens_orientacoes (mensagem_id, dados) values ('${MSG_PRIVADA}', '{}')`);
+    expect(await como(ANA, 'select * from notas')).toHaveLength(1);
     await falha(BETO, `insert into pregacoes (mensagem_id, data) values ('${MSG_PUBLICA}', '2026-02-01')`);
+    await falha(BETO, `insert into notas (usuario_id, ref, texto) values ('${ANA}', '0.0.1', 'falsa')`);
+  });
+  it('a mensagem guarda título, tema, texto, textos usados e traços à mão', async () => {
+    await como(ANA, `update mensagens set tema = 'O amor de Deus', conteudo = '{"texto":"corpo","refs":[{"ref":"42.2.16","cor":"am"}],"tracos":[{"c":"#000","e":3,"f":"caneta","p":[1,2,50,3,4,50]}],"altura":1400}' where id = '${MSG_PUBLICA}'`);
+    const [m] = await como<{ tema: string; conteudo: { refs: { ref: string }[]; tracos: unknown[] } }>(BETO, `select tema, conteudo from mensagens where id = '${MSG_PUBLICA}'`);
+    expect(m.tema).toBe('O amor de Deus');
+    expect(m.conteudo.refs[0].ref).toBe('42.2.16');
+    expect(m.conteudo.tracos).toHaveLength(1);
   });
   it('quem volta a mensagem para privada a esconde de novo', async () => {
     await como(ANA, `update mensagens set visibilidade = 'privada' where id = '${MSG_PUBLICA}'`);
@@ -105,41 +111,40 @@ describe('visibilidade das mensagens', () => {
   });
 });
 
-describe('dados reservados ao servidor e ao administrador', () => {
-  it('usuário não lê configurações (prompts) nem o acervo de apostilas', async () => {
-    await db.exec(`insert into config (chave, valor) values ('doutrina', '"texto secreto"');
-      insert into apostilas (id, nome) values ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'Apostila de teste');
-      insert into apostila_trechos (apostila_id, titulo, texto, refs) values
-        ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'A candeia', 'A candeia e o azeite falam da vigilância da Igreja.', '{39:25}'),
-        ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'O altar', 'O altar aponta para o sacrifício do Cordeiro.', '{1:27}');`);
-    for (const t of ['config', 'apostilas', 'apostila_trechos']) await falha(BETO, `select * from ${t}`);
-    await falha(BETO, `select * from buscar_trechos('altar', '{}', 5)`);
+describe('administrador e apostilas', () => {
+  it('usuário comum não envia nem apaga apostilas, e não bloqueia ninguém', async () => {
+    await falha(BETO, `insert into apostilas (nome) values ('invasão')`);
+    await falha(BETO, `select public.admin_bloquear('${ANA}', true)`);
+    await falha(BETO, `select public.tornar_admin('beto@teste.com')`);
   });
-  it('o servidor busca trechos do acervo por palavra-chave e por referência', async () => {
-    const porPalavra = await db.query<{ titulo: string }>(`select titulo from buscar_trechos('vigilância | oração', '{}', 5)`);
-    expect(porPalavra.rows.map((r) => r.titulo)).toEqual(['A candeia']);
-    const porRef = await db.query<{ titulo: string }>(`select titulo from buscar_trechos('', '{1:27}', 5)`);
-    expect(porRef.rows.map((r) => r.titulo)).toEqual(['O altar']);
-  });
-  it('usuário lê as fontes e os comentários em cache, mas não grava', async () => {
-    expect(await como(BETO, 'select chave from fontes')).toHaveLength(18);
-    await db.exec(`insert into comentarios_cache values (42, 2, 16, 'resumido', 'comentário')`);
-    expect(await como(BETO, 'select texto from comentarios_cache')).toHaveLength(1);
-    await falha(BETO, `insert into comentarios_cache values (42, 2, 17, 'resumido', 'falso')`);
-    await falha(BETO, `update fontes set linha = 'x'`);
-    await falha(BETO, `insert into uso_ia (usuario_id, tipo) values ('${BETO}', 'mensagem')`);
-  });
-  it('tornar_admin promove pelo e-mail; o admin passa a ver todos os perfis e o uso', async () => {
+  it('tornar_admin promove pelo e-mail; o admin passa a ver todos os perfis', async () => {
     const r = await db.query<{ t: string }>(`select public.tornar_admin(' ANA@teste.com ') as t`);
     expect(r.rows[0].t).toContain('administrador');
     expect((await db.query<{ t: string }>(`select public.tornar_admin('ninguem@teste.com') as t`)).rows[0].t).toContain('Nenhum usuário');
-    await db.exec(`insert into uso_ia (usuario_id, tipo) values ('${BETO}', 'mensagem')`);
     expect(await como(ANA, 'select id from perfis')).toHaveLength(3);
-    expect(await como(ANA, 'select id from uso_ia')).toHaveLength(1);
-    expect(await como(CAIO, 'select id from uso_ia')).toHaveLength(0);
-    // mesmo sendo admin, não lê mensagem privada de outro
+    // mesmo sendo admin, não lê mensagem privada nem nota de outro
     await como(BETO, `insert into mensagens (titulo) values ('Privada do Beto')`);
+    await como(BETO, `insert into notas (ref, texto) values ('0.0.1', 'nota do Beto')`);
     expect((await como(ANA, 'select titulo from mensagens')).map((m) => m.titulo)).not.toContain('Privada do Beto');
+    expect(await como(ANA, `select * from notas where texto = 'nota do Beto'`)).toHaveLength(0);
+  });
+  it('o admin envia apostilas com trechos; todos os usuários leem pelos capítulos citados', async () => {
+    const [a] = await como<{ id: string }>(ANA, `insert into apostilas (nome, trechos) values ('Apostila de teste', 2) returning id`);
+    await como(ANA, `insert into apostila_trechos (apostila_id, titulo, texto, refs) values
+      ('${a.id}', 'A candeia', 'A candeia e o azeite.', '{39:25}'), ('${a.id}', 'O altar', 'O altar do sacrifício.', '{1:27}')`);
+    const achados = await como<{ titulo: string }>(BETO, `select titulo from apostila_trechos where refs @> '{39:25}'`);
+    expect(achados.map((t) => t.titulo)).toEqual(['A candeia']);
+    expect(await como(BETO, `delete from apostila_trechos returning id`)).toHaveLength(0);
+    expect(await como(BETO, `delete from apostilas returning id`)).toHaveLength(0);
+    await falha(BETO, `insert into apostila_trechos (apostila_id, texto) values ('${a.id}', 'falso')`);
+    await como(ANA, `delete from apostilas where id = '${a.id}'`);
+    expect(await como(BETO, 'select id from apostila_trechos')).toHaveLength(0);
+  });
+  it('o admin bloqueia e libera usuários, mas não a si mesmo', async () => {
+    await como(ANA, `select public.admin_bloquear('${BETO}', true)`);
+    expect(await como(BETO, 'select titulo from mensagens where visibilidade = \'publica\'')).toHaveLength(0);
+    await como(ANA, `select public.admin_bloquear('${BETO}', false)`);
+    await falha(ANA, `select public.admin_bloquear('${ANA}', true)`);
   });
   it('destaques são de cada um', async () => {
     await como(BETO, `insert into destaques (ref, cor) values ('42.2.16', 'am')`);

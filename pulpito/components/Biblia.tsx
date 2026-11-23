@@ -1,285 +1,271 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatarRef, limparVerso, norm, type BibliaDados } from '@/lib/biblia';
-import type { ModoComentario, Sugestao } from '@/lib/tipos';
-import { lerRef } from '@/lib/biblia';
-import { chamar, chamarFluxo, ErroApi } from '@/lib/cliente/api';
-import { carregarBiblia } from '@/lib/cliente/bibliaDados';
+import { formatarRef, lerRef, limparVerso, LIVROS, norm } from '@/lib/biblia';
+import { CORES, NOME_COR } from '@/lib/tipos';
+import { temLivro, transliterar, versaoPorId, VERSOES } from '@/lib/versoes';
+import { carregarTitulos, useBiblia, type Titulos } from '@/lib/cliente/bibliaDados';
 import { destacar, useDados } from '@/lib/cliente/dados';
-import { gravar, ler, pref } from '@/lib/cliente/local';
-import { supa } from '@/lib/cliente/supabase';
-import { Cabecalho, Carregando } from './Cabecalho';
+import { pref } from '@/lib/cliente/local';
+import { PainelCartao } from './Cartao';
+import { Carregando } from './Cabecalho';
 import { ir, useApp } from './contexto';
+import { IcoApostila, IcoAvancar, IcoBusca, IcoEnviar, IcoLapis, IcoMarca, IcoMensagemAdd, IcoMenu, IcoRefs, IcoVoltar } from './Icones';
+import { Painel, PainelEstudos, PainelNota, PainelRefs, PainelUsar } from './Paineis';
 
-const CORES: Record<string, string> = { am: '#f3d36b', vd: '#9fd6a3', az: '#9cc6f0', rs: '#f2a7c3' };
-const NOME_COR: Record<string, string> = { am: 'amarelo', vd: 'verde', az: 'azul', rs: 'rosa' };
-const MODOS: [ModoComentario, string][] = [['resumido', 'Resumido'], ['completo', 'Completo'], ['aprofundar', 'Aprofundar']];
-type Comentarios = Record<string, string>; // chave "versiculo:modo"
 type Achado = { l: number; c: number; v: number };
+type Aberto = null | 'menu' | 'busca' | 'nota' | 'refs' | 'estudos' | 'usar' | 'cartao' | 'cores';
 
 /** Texto do versículo com as palavras acrescentadas ([...]) em itálico. */
-function TextoVerso({ t, termos }: { t: string; termos?: string[] }) {
-  const partes = t.split(/(\[[^\]]*\])/).filter(Boolean);
-  return <>{partes.map((p, i) => (p.startsWith('[') ? <i key={i}>{p.slice(1, -1)}</i> : <Marcado key={i} t={p} termos={termos} />))}</>;
-}
-function Marcado({ t, termos }: { t: string; termos?: string[] }) {
-  if (!termos?.length) return <>{t}</>;
-  const n = norm(t);
-  const cortes: [number, number][] = [];
-  for (const termo of termos) { let i = n.indexOf(termo); while (i >= 0) { cortes.push([i, i + termo.length]); i = n.indexOf(termo, i + termo.length); } }
-  if (!cortes.length || n.length !== t.length) return <>{t}</>;
-  cortes.sort((a, b) => a[0] - b[0]);
-  const out: React.ReactNode[] = []; let pos = 0;
-  cortes.forEach(([a, b], i) => { if (a < pos) return; out.push(t.slice(pos, a), <mark key={i}>{t.slice(a, b)}</mark>); pos = b; });
-  out.push(t.slice(pos));
-  return <>{out}</>;
+function Texto({ t }: { t: string }) {
+  if (!t.includes('[')) return <>{t}</>;
+  return <>{t.split(/(\[[^\]]*\])/).filter(Boolean).map((p, i) => (p.startsWith('[') ? <i key={i}>{p.slice(1, -1)}</i> : p))}</>;
 }
 
-/** Comentário em blocos: cada [Fonte] vira um parágrafo com o nome em negrito. */
-function BlocoComentario({ texto }: { texto: string }) {
-  const blocos = texto.split(/(?=\[[^\]\n]{2,30}\])|(?=Para a prega[cç][aã]o:)/).map((s) => s.trim()).filter(Boolean);
-  return <>{blocos.map((b, i) => {
-    const m = b.match(/^\[([^\]]{2,30})\]\s*([\s\S]*)$/) || b.match(/^(Para a prega[cç][aã]o):\s*([\s\S]*)$/);
-    return m ? <p key={i}><b>{m[1]}:</b> {m[2]}</p> : <p key={i}>{b}</p>;
-  })}</>;
+/** Faixas de versículos seguidos: [1,2,3,7] -> "1-3,7". */
+export function faixas(vs: number[]): string {
+  const out: string[] = [];
+  let ini = vs[0], ant = ini;
+  for (const v of [...vs.slice(1), -1]) { if (v !== ant + 1) { out.push(ini === ant ? `${ini}` : `${ini}-${ant}`); ini = v; } ant = v; }
+  return out.join(',');
 }
 
 export function Biblia({ alvo }: { alvo: number[] }) {
-  const { online, avisar } = useApp();
+  const { avisar } = useApp();
   const dados = useDados();
-  const [biblia, setBiblia] = useState<BibliaDados | null>(null);
-  const [falha, setFalha] = useState(false);
+  const [versaoId, setVersaoId] = useState<string>(() => pref.ler('biblia-versao', 'blivre'));
+  const [comparar, setComparar] = useState<string>(() => pref.ler('biblia-comparar', ''));
+  const [translit, setTranslit] = useState<boolean>(() => pref.ler('biblia-translit', true));
+  const [tam, setTam] = useState<number>(() => pref.ler('biblia-tam', 19));
   const [pos, setPos] = useState<{ l: number; c: number }>(() => pref.ler('biblia-pos', { l: 42, c: 0 }));
   const [sel, setSel] = useState<Set<number>>(new Set());
-  const [tam, setTam] = useState<number>(() => pref.ler('biblia-tam', 20));
-  const [verCom, setVerCom] = useState<boolean>(() => pref.ler('biblia-com', true));
-  const [coms, setComs] = useState<Comentarios>({});
-  const [gerando, setGerando] = useState<{ chave: string; texto: string } | null>(null);
+  const [aberto, setAberto] = useState<Aberto>(null);
+  const [titulos, setTitulos] = useState<Titulos>({});
   const [busca, setBusca] = useState('');
-  const [escopo, setEscopo] = useState('toda');
-  const [achados, setAchados] = useState<{ titulo: string; lista: Achado[]; termos: string[]; mostrar: number } | null>(null);
-  const [descricao, setDescricao] = useState('');
-  const [encontrados, setEncontrados] = useState<Sugestao[] | null>(null);
-  const [procurando, setProcurando] = useState(false);
+  const [achados, setAchados] = useState<{ titulo: string; lista: Achado[]; mostrar: number } | null>(null);
   const rolarPara = useRef<number | null>(null);
-  const indice = useRef<string[][][] | null>(null);
+  const indice = useRef<{ id: string; dados: string[][][] } | null>(null);
 
-  useEffect(() => { carregarBiblia().then(setBiblia).catch(() => setFalha(true)); }, []);
+  const versao = versaoPorId(versaoId);
+  const biblia = useBiblia(versaoId);
+  const pt = useBiblia('blivre');
+  const outra = useBiblia(comparar || null);
+
+  useEffect(() => { carregarTitulos().then(setTitulos); }, []);
 
   // endereço #/biblia/livro/capítulo/versículo
   const chaveAlvo = alvo.join('.');
   useEffect(() => {
     const [l, c, v] = alvo;
-    if (Number.isInteger(l) && Number.isInteger(c) && l >= 0 && l < 66) { setPos({ l, c }); rolarPara.current = Number.isInteger(v) ? v : null; setSel(new Set(Number.isInteger(v) ? [v] : [])); }
+    if (Number.isInteger(l) && Number.isInteger(c) && l >= 0 && l < 66 && c >= 0) {
+      setPos({ l, c }); rolarPara.current = Number.isInteger(v) ? v : null; setSel(new Set(Number.isInteger(v) ? [v] : [])); setAberto(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveAlvo]);
 
-  const cap = biblia?.[pos.l]?.[2]?.[pos.c];
-  const chaveCap = `com:${pos.l}:${pos.c}`;
+  // se a versão não tem o livro aberto (ex.: hebraico no Novo Testamento), vai para o primeiro que tem
+  useEffect(() => { if (!temLivro(versao, pos.l)) setPos({ l: versao.livros![0], c: 0 }); }, [versao, pos.l]);
 
-  // comentários já gerados deste capítulo: do aparelho e, com internet, do cache compartilhado
-  useEffect(() => {
-    let vivo = true;
-    setComs({}); setGerando(null);
-    pref.gravar('biblia-pos', pos);
-    ler<Comentarios>(chaveCap, {}).then((local) => { if (vivo) setComs((c) => ({ ...local, ...c })); });
-    if (navigator.onLine) {
-      supa().from('comentarios_cache').select('versiculo, modo, texto').eq('livro', pos.l).eq('capitulo', pos.c).then(({ data }) => {
-        if (!vivo || !data?.length) return;
-        const remoto: Comentarios = {};
-        for (const d of data) remoto[`${d.versiculo}:${d.modo}`] = d.texto;
-        setComs((c) => { const junto = { ...c, ...remoto }; void gravar(chaveCap, junto); return junto; });
-      });
-    }
-    return () => { vivo = false; };
-  }, [pos, chaveCap]);
-
+  const cap = Array.isArray(biblia) ? biblia[pos.l]?.[2]?.[pos.c] : undefined;
   useEffect(() => {
     if (!cap) return;
+    pref.gravar('biblia-pos', pos);
     const v = rolarPara.current;
     rolarPara.current = null;
     if (v) requestAnimationFrame(() => document.getElementById(`v${v}`)?.scrollIntoView({ block: 'center' }));
     else window.scrollTo(0, 0);
   }, [cap, pos]);
 
-  const irPara = (l: number, c: number, v?: number) => { setAchados(null); setEncontrados(null); ir(`/biblia/${l}/${c}${v ? '/' + v : ''}`); };
+  const selOrdenada = useMemo(() => [...sel].sort((a, b) => a - b), [sel]);
+  const primeiro = selOrdenada[0];
+
+  if (biblia === 'erro') return <p className="p-10 text-center text-mute">Não foi possível carregar esta Bíblia. Abra o app uma vez com internet para guardá-la no aparelho.</p>;
+  if (!Array.isArray(biblia) || !Array.isArray(pt)) return <Carregando texto="Abrindo a Bíblia…" />;
+  if (!cap) return <Carregando texto="Abrindo…" />;
+
+  const nomeLivro = LIVROS[pos.l];
+  const secoes = new Map((titulos[pos.l]?.[pos.c + 1] || []).map(([v, t]) => [v, t]));
+  const rtl = versao.idioma === 'he';
+  const capOutra = comparar && Array.isArray(outra) ? outra[pos.l]?.[2]?.[pos.c] : undefined;
+  const irPara = (l: number, c: number, v?: number) => { setAchados(null); ir(`/biblia/${l}/${c}${v ? '/' + v : ''}`); };
   const vizinho = (d: number) => {
-    if (!biblia) return;
     let { l, c } = pos; c += d;
-    if (c < 0) { l--; if (l < 0) return; c = biblia[l][2].length - 1; }
-    else if (c >= biblia[l][2].length) { l++; if (l > 65) return; c = 0; }
+    const [min, max] = versao.livros || [0, 65];
+    if (c < 0) { l--; if (l < min) return; c = biblia[l][2].length - 1; }
+    else if (c >= biblia[l][2].length) { l++; if (l > max) return; c = 0; }
     irPara(l, c);
   };
+  const trocarVersao = (id: string) => { setVersaoId(id); pref.gravar('biblia-versao', id); indice.current = null; if (id === comparar) { setComparar(''); pref.gravar('biblia-comparar', ''); } };
+  const tocar = (v: number) => { const n = new Set(sel); if (n.has(v)) n.delete(v); else n.add(v); setSel(n); if (!n.size) setAberto(null); };
+  const textoSel = selOrdenada.map((v) => limparVerso(cap[v - 1] || '')).join(' ');
+  const refSel = sel.size ? `${nomeLivro} ${pos.c + 1}:${faixas(selOrdenada)}` : '';
+  // chave da seleção para "textos usados": só serve para versículos seguidos
+  const seguidos = selOrdenada.every((v, i) => i === 0 || v === selOrdenada[i - 1] + 1);
+  const chaveSel = sel.size ? `${pos.l}.${pos.c}.${primeiro}${sel.size > 1 && seguidos ? '-' + selOrdenada[sel.size - 1] : ''}` : '';
 
-  async function comentar(v: number, modo: ModoComentario) {
-    if (gerando) { avisar('Aguarde terminar o comentário em andamento'); return; }
-    if (!online) { avisar('Sem internet: os comentários novos precisam de conexão'); return; }
-    const chave = `${v}:${modo}`;
-    setGerando({ chave, texto: '' });
-    try {
-      const texto = (await chamarFluxo('/api/biblia/comentario', { livro: pos.l, capitulo: pos.c, versiculo: v, modo }, (t) => setGerando({ chave, texto: t }))).trim();
-      setComs((c) => { const junto = { ...c, [chave]: texto }; void gravar(chaveCap, junto); return junto; });
-    } catch (e) { avisar(e instanceof ErroApi ? e.message : 'Não foi possível gerar o comentário'); }
-    finally { setGerando(null); }
-  }
-
-  function tocar(v: number) { const n = new Set(sel); if (n.has(v)) n.delete(v); else n.add(v); setSel(n); }
-  const selOrdenada = useMemo(() => [...sel].sort((a, b) => a - b), [sel]);
-  function pintar(cor: string) { destacar(selOrdenada.map((v) => `${pos.l}.${pos.c}.${v}`), cor); setSel(new Set()); }
+  function pintar(cor: string) { destacar(selOrdenada.map((v) => `${pos.l}.${pos.c}.${v}`), cor); setSel(new Set()); setAberto(null); }
   async function copiar() {
-    if (!cap || !biblia) return;
-    const faixas: string[] = []; let ini = selOrdenada[0], ant = ini;
-    for (const v of [...selOrdenada.slice(1), -1]) { if (v !== ant + 1) { faixas.push(ini === ant ? `${ini}` : `${ini}-${ant}`); ini = v; } ant = v; }
-    const texto = selOrdenada.map((v) => `${v} ${limparVerso(cap[v - 1])}`).join('\n') + `\n(${biblia[pos.l][1]} ${pos.c + 1}:${faixas.join(',')} — Bíblia Livre)`;
-    try { await navigator.clipboard.writeText(texto); avisar('Versículos copiados'); setSel(new Set()); } catch { avisar('Não foi possível copiar'); }
+    try { await navigator.clipboard.writeText(`${selOrdenada.map((v) => `${v} ${limparVerso(cap![v - 1])}`).join('\n')}\n(${refSel} — ${versao.sigla})`); avisar('Versículos copiados'); setSel(new Set()); }
+    catch { avisar('Não foi possível copiar'); }
   }
-
   function buscar(e: React.FormEvent) {
     e.preventDefault();
-    if (!biblia) return;
     const bruto = busca.trim();
+    const ref = lerRef(bruto);
+    if (ref && Array.isArray(biblia) && biblia[ref.l]?.[2]?.[ref.c]) { setAberto(null); irPara(ref.l, ref.c, ref.v); return; }
     const frase = /^["“].*["”]$/.test(bruto);
     const q = norm(bruto.replace(/["“”]/g, ''));
     if (q.length < 2) { avisar('Digite ao menos 2 letras'); return; }
-    // referência digitada (ex.: "Jo 3:16") leva direto ao texto
-    const ref = lerRef(bruto);
-    if (ref && biblia[ref.l][2][ref.c]) { irPara(ref.l, ref.c, ref.v); return; }
-    indice.current ??= biblia.map((livro) => livro[2].map((c) => c.map((t) => norm(limparVerso(t)))));
+    if (indice.current?.id !== versaoId) indice.current = { id: versaoId, dados: (biblia as [string, string, string[][]][]).map((livro) => livro[2].map((c) => c.map((t) => norm(limparVerso(t))))) };
     const termos = frase ? [q] : q.split(/\s+/).filter(Boolean);
-    let ini = 0, fim = 66;
-    if (escopo === 'at') fim = 39; else if (escopo === 'nt') ini = 39; else if (escopo === 'livro') { ini = pos.l; fim = pos.l + 1; }
     const lista: Achado[] = [];
-    for (let l = ini; l < fim; l++) indice.current[l].forEach((c, ci) => c.forEach((t, vi) => { if (termos.every((x) => t.includes(x))) lista.push({ l, c: ci, v: vi + 1 }); }));
-    setAchados({ titulo: `${lista.length.toLocaleString('pt-BR')} ${lista.length === 1 ? 'versículo' : 'versículos'} com “${bruto}”`, lista, termos, mostrar: 100 });
+    indice.current.dados.forEach((livro, l) => livro.forEach((c, ci) => c.forEach((t, vi) => { if (termos.every((x) => t.includes(x))) lista.push({ l, c: ci, v: vi + 1 }); })));
+    setAchados({ titulo: `${lista.length.toLocaleString('pt-BR')} ${lista.length === 1 ? 'versículo' : 'versículos'} com “${bruto}”`, lista, mostrar: 60 });
   }
-  function verDestaques() {
+  const verDestaques = () => {
     const lista = Object.keys(dados.destaques).map((r) => { const [l, c, v] = r.split('.').map(Number); return { l, c, v }; }).sort((a, b) => a.l - b.l || a.c - b.c || a.v - b.v);
-    setAchados({ titulo: `Meus destaques · ${lista.length}`, lista, termos: [], mostrar: 100 });
-  }
-  async function encontrar(e: React.FormEvent) {
-    e.preventDefault();
-    if (!online) { avisar('Sem internet: esta busca usa o assistente'); return; }
-    setProcurando(true); setEncontrados(null);
-    try { setEncontrados((await chamar<{ passagens: Sugestao[] }>('/api/biblia/encontrar', { corpo: { descricao } })).passagens); }
-    catch (err) { avisar(err instanceof ErroApi ? err.message : 'Não foi possível buscar'); }
-    finally { setProcurando(false); }
-  }
-
-  if (falha) return (<><Cabecalho titulo="Bíblia" /><p className="p-8 text-center text-mute">Não foi possível carregar a Bíblia. Abra o app uma vez com internet para guardá-la no aparelho.</p></>);
-  if (!biblia || !cap) return (<><Cabecalho titulo="Bíblia" /><Carregando texto="Abrindo a Bíblia…" /></>);
+    setAchados({ titulo: `Textos marcados · ${lista.length}`, lista, mostrar: 60 });
+  };
+  const verNotas = () => {
+    const lista = Object.keys(dados.notas).map((r) => { const [l, c, v] = r.split('.').map(Number); return { l, c, v }; }).sort((a, b) => a.l - b.l || a.c - b.c || a.v - b.v);
+    setAchados({ titulo: `Textos com anotação · ${lista.length}`, lista, mostrar: 60 });
+  };
 
   return (
     <>
-      <Cabecalho titulo="Bíblia" sub="Bíblia Livre">
-        <button type="button" className="grid h-11 w-9 place-items-center rounded-xl text-white hover:bg-white/10" onClick={() => { const n = Math.max(15, tam - 1); setTam(n); pref.gravar('biblia-tam', n); }} aria-label="Diminuir a letra">A−</button>
-        <button type="button" className="grid h-11 w-9 place-items-center rounded-xl text-lg text-white hover:bg-white/10" onClick={() => { const n = Math.min(30, tam + 1); setTam(n); pref.gravar('biblia-tam', n); }} aria-label="Aumentar a letra">A+</button>
-      </Cabecalho>
-      <main className="mx-auto flex max-w-3xl flex-col gap-3 p-4">
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-bg/95 px-4 py-2 backdrop-blur" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
+        <button type="button" className="redondo" onClick={() => ir('/')} aria-label="Voltar ao início"><IcoVoltar /></button>
+        <button type="button" className="rot rounded-full border border-line px-4 py-2.5" onClick={() => setAberto('menu')} aria-label="Escolher a Bíblia">{versao.sigla}{comparar ? ` + ${versaoPorId(comparar).sigla}` : ''}</button>
         <div className="flex gap-2">
-          <select className="campo flex-[2]" aria-label="Livro" value={pos.l} onChange={(e) => irPara(Number(e.target.value), 0)}>
-            <optgroup label="Antigo Testamento">{biblia.slice(0, 39).map((b, i) => <option key={i} value={i}>{b[1]}</option>)}</optgroup>
-            <optgroup label="Novo Testamento">{biblia.slice(39).map((b, i) => <option key={i + 39} value={i + 39}>{b[1]}</option>)}</optgroup>
-          </select>
-          <select className="campo flex-1" aria-label="Capítulo" value={pos.c} onChange={(e) => irPara(pos.l, Number(e.target.value))}>
-            {biblia[pos.l][2].map((_, i) => <option key={i} value={i}>Cap. {i + 1}</option>)}
-          </select>
+          <button type="button" className="redondo" onClick={() => setAberto('busca')} aria-label="Buscar"><IcoBusca /></button>
+          <button type="button" className="redondo" onClick={() => setAberto('menu')} aria-label="Livro, capítulo e opções"><IcoMenu /></button>
         </div>
+      </header>
 
-        <details className="cartao" open={!!achados}>
-          <summary className="cursor-pointer font-semibold">Buscar na Bíblia</summary>
-          <form onSubmit={buscar} className="mt-3 flex flex-col gap-2">
-            <input className="campo" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder='Palavras, "frase exata" ou referência (Jo 3:16)' aria-label="Buscar" />
-            <div className="flex gap-2">
-              <select className="campo" value={escopo} onChange={(e) => setEscopo(e.target.value)} aria-label="Onde buscar">
-                <option value="toda">Toda a Bíblia</option><option value="at">Antigo Testamento</option><option value="nt">Novo Testamento</option><option value="livro">Só {biblia[pos.l][1]}</option>
-              </select>
-              <button type="submit" className="btn btn-pri">Buscar</button>
-            </div>
-            <button type="button" className="btn btn-mini self-start" onClick={verDestaques}>Ver meus destaques</button>
-          </form>
-        </details>
+      <main className={`mx-auto max-w-2xl px-5 pb-40 ${sel.size ? 'tem-selecao' : ''}`}>
+        <button type="button" className="mx-auto mt-8 block text-center" onClick={() => setAberto('menu')} aria-label="Trocar de livro ou capítulo">
+          <h1 className="text-[34px]">{nomeLivro} {pos.c + 1}</h1>
+        </button>
+        <div className="ornamento" aria-hidden="true" />
 
-        <details className="cartao">
-          <summary className="cursor-pointer font-semibold">✦ Encontrar passagem pelo contexto</summary>
-          <form onSubmit={encontrar} className="mt-3 flex flex-col gap-2">
-            <textarea className="campo" rows={3} value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={1000} required placeholder="Descreva a história. Ex.: o profeta que fugiu e se escondeu numa caverna, e Deus falou com ele numa voz suave" aria-label="Descrição da passagem" />
-            <button type="submit" className="btn btn-ia" disabled={procurando || !online}>{procurando ? 'Procurando…' : 'Encontrar'}</button>
-            {!online ? <p className="ajuda m-0">Precisa de internet.</p> : null}
-          </form>
-          {encontrados ? (encontrados.length ? (
-            <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-              {encontrados.map((p) => { const r = lerRef(p.ref); return (
-                <li key={p.ref} className="rounded-xl border border-line p-3">
-                  <b>{p.ref}</b>{p.titulo ? ` — ${p.titulo}` : ''}<span className="block text-[14.5px]">{p.motivo}</span>
-                  {r ? <button type="button" className="btn btn-mini mt-2" onClick={() => irPara(r.l, r.c, r.v)}>Ir ao texto</button> : null}
-                </li>); })}
-            </ul>) : <p className="mt-3 text-mute">Não encontrei uma passagem que corresponda. Tente descrever de outro jeito.</p>) : null}
-        </details>
-
-        {achados ? (
-          <section className="cartao" aria-label="Resultados">
-            <h3 className="mb-2 flex items-center justify-between gap-2 text-lg"><span>{achados.titulo}</span><button type="button" className="btn btn-mini" onClick={() => setAchados(null)}>Fechar</button></h3>
-            {achados.lista.length ? (
-              <div className="flex flex-col gap-1.5">
-                {achados.lista.slice(0, achados.mostrar).map(({ l, c, v }) => {
-                  const cor = dados.destaques[`${l}.${c}.${v}`];
-                  return (
-                    <button key={`${l}.${c}.${v}`} type="button" className="rounded-xl border border-line bg-soft p-2.5 text-left text-[15px]" onClick={() => irPara(l, c, v)}>
-                      <b className="flex items-center gap-1.5 text-wine">{cor ? <span className="inline-block h-3 w-3 rounded-full" style={{ background: CORES[cor] }} /> : null}{biblia[l][1]} {c + 1}:{v}</b>
-                      <TextoVerso t={biblia[l][2][c]?.[v - 1] || ''} termos={achados.termos} />
-                    </button>);
-                })}
-                {achados.lista.length > achados.mostrar ? <button type="button" className="btn" onClick={() => setAchados({ ...achados, mostrar: achados.mostrar + 100 })}>Mostrar mais ({achados.lista.length - achados.mostrar} restantes)</button> : null}
-              </div>
-            ) : <p className="m-0 text-mute">Nenhum versículo encontrado.</p>}
-          </section>
-        ) : null}
-
-        <label className="flex items-center gap-2 text-[14.5px]"><input type="checkbox" className="h-5 w-5" checked={verCom} onChange={(e) => { setVerCom(e.target.checked); pref.gravar('biblia-com', e.target.checked); }} />Mostrar os botões de comentário abaixo de cada versículo</label>
-        {verCom ? <p className="ajuda m-0">Toque em Resumido, Completo ou Aprofundar abaixo do versículo que quiser estudar. Os comentários são escritos pelo assistente na linha de estudo das fontes — não são as notas impressas; confira no seu exemplar.</p> : null}
-
-        <article className="cartao" style={{ fontSize: tam, fontFamily: 'var(--font-titulo)', lineHeight: 1.7 }}>
-          <h2 className="mb-3 text-[1.3em] text-wine">{biblia[pos.l][1]} {pos.c + 1}</h2>
+        <article className="leitura-biblia mt-8" style={{ fontSize: tam }}>
           {cap.map((t, i) => {
-            const v = i + 1;
-            const cor = dados.destaques[`${pos.l}.${pos.c}.${v}`];
-            const prontos = MODOS.filter(([m]) => coms[`${v}:${m}`]);
-            const faltam = MODOS.filter(([m]) => !coms[`${v}:${m}`]);
-            const ativo = gerando && gerando.chave.startsWith(`${v}:`) ? gerando : null;
+            const v = i + 1, chave = `${pos.l}.${pos.c}.${v}`, cor = dados.destaques[chave];
+            if (!t) return null;
             return (
               <div key={v}>
-                <p id={`v${v}`} className="verso" data-sel={sel.has(v) ? '1' : undefined} onClick={() => tocar(v)} style={cor ? { background: CORES[cor], color: '#21171a' } : undefined}>
-                  <sup>{v}</sup><TextoVerso t={t} />
+                {secoes.has(v) ? <h3 className="secao" style={i === 0 ? { marginTop: 0 } : undefined}>{secoes.get(v)}</h3> : null}
+                <p id={`v${v}`} className={`verso ${versao.idioma === 'el' ? 'grego' : ''}`} dir={rtl ? 'rtl' : undefined} lang={versao.idioma} data-sel={sel.has(v) ? '1' : undefined} onClick={() => tocar(v)}>
+                  <span className="n">{v}</span>
+                  <span className={`txt ${cor ? 'marca' : ''}`} style={cor ? { background: CORES[cor] } : undefined}><Texto t={t} /></span>
+                  {dados.notas[chave] ? <span className="tem-nota" aria-label="Tem anotação" /> : null}
                 </p>
-                {prontos.map(([m, rotulo]) => (
-                  <div key={m} className="comentario"><p className="!mb-1 text-[.85em] font-semibold uppercase tracking-wide opacity-80">Comentário {rotulo.toLowerCase()}</p><BlocoComentario texto={coms[`${v}:${m}`]} /></div>
-                ))}
-                {ativo ? <div className="comentario" role="status"><BlocoComentario texto={ativo.texto || 'Escrevendo o comentário…'} /></div> : null}
-                {verCom && faltam.length && !ativo ? (
-                  <div className="mb-2 ml-[1.1em] mt-1 flex flex-wrap gap-1.5">
-                    {faltam.map(([m, rotulo]) => <button key={m} type="button" className="gcom" disabled={!!gerando} onClick={() => comentar(v, m)} aria-label={`Comentário ${rotulo.toLowerCase()} do versículo ${v}`}>✦ {rotulo}</button>)}
-                  </div>
-                ) : null}
+                {rtl && translit ? <p className="translit">{transliterar(t)}</p> : null}
+                {capOutra?.[i] ? <p className="comparada" lang={versaoPorId(comparar).idioma}>{limparVerso(capOutra[i])}</p> : null}
               </div>
             );
           })}
         </article>
 
-        <div className="flex gap-2">
-          <button type="button" className="btn flex-1" onClick={() => vizinho(-1)} disabled={pos.l === 0 && pos.c === 0}>← Anterior</button>
-          <button type="button" className="btn flex-1" onClick={() => vizinho(1)} disabled={pos.l === 65 && pos.c === biblia[65][2].length - 1}>Próximo →</button>
+        {rtl || versao.idioma === 'el' ? <p className="ajuda mt-6">{rtl ? 'A numeração do texto hebraico difere em alguns pontos (títulos dos Salmos, Joel, Malaquias). A transliteração é automática e aproximada.' : 'Texto grego sem acentos, como na edição de origem.'}</p> : null}
+
+        <div className="mt-10 flex items-center justify-between">
+          <button type="button" className="redondo" onClick={() => vizinho(-1)} aria-label="Capítulo anterior"><IcoVoltar /></button>
+          <span className="rot">{versao.sigla}</span>
+          <button type="button" className="redondo" onClick={() => vizinho(1)} aria-label="Próximo capítulo"><IcoAvancar /></button>
         </div>
-        <p className="ajuda m-0 text-center">Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles — licença CC BY 4.0. Dados: midvash/bible-data.</p>
+        <p className="ajuda mt-6 text-center">{versao.credito}</p>
       </main>
 
-      {sel.size ? (
-        <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto flex max-w-md flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-paper p-2 shadow-xl" style={{ marginBottom: 'env(safe-area-inset-bottom)' }} role="toolbar" aria-label="Versículos selecionados">
-          <span className="px-1 text-[14px] font-semibold">{formatarRef({ l: pos.l, c: pos.c, v: selOrdenada[0] })}{sel.size > 1 ? ` +${sel.size - 1}` : ''}</span>
-          {Object.entries(CORES).map(([k, cor]) => <button key={k} type="button" className="h-9 w-9 rounded-full border border-line" style={{ background: cor }} onClick={() => pintar(k)} aria-label={`Destacar em ${NOME_COR[k]}`} />)}
-          <button type="button" className="btn btn-mini" onClick={() => pintar('')}>Tirar cor</button>
-          <button type="button" className="btn btn-mini" onClick={copiar}>Copiar</button>
-          <button type="button" className="btn btn-mini" onClick={() => setSel(new Set())} aria-label="Limpar seleção">✕</button>
+      {/* Barra de ações do versículo selecionado */}
+      {sel.size && !aberto ? (
+        <div className="fixed inset-x-0 bottom-[78px] z-30 mx-auto max-w-md px-3" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+          <div className="rounded-[26px] border border-line bg-folha p-3 shadow-xl" role="toolbar" aria-label="Ações do versículo">
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <span className="rot">{refSel}</span>
+              <button type="button" className="rot underline" onClick={() => setSel(new Set())}>Limpar</button>
+            </div>
+            <div className="flex items-center justify-between">
+              {([
+                ['Anotar', IcoLapis, () => setAberto('nota')], ['Marcar', IcoMarca, () => setAberto('cores')], ['Ligações', IcoRefs, () => setAberto('refs')],
+                ['Apostilas', IcoApostila, () => setAberto('estudos')], ['Mensagem', IcoMensagemAdd, () => setAberto('usar')], ['Cartão', IcoEnviar, () => setAberto('cartao')],
+              ] as const).map(([rotulo, Ico, acao]) => (
+                <button key={rotulo} type="button" onClick={acao} className="flex w-[52px] flex-col items-center gap-1 rounded-xl py-1.5 text-ink" aria-label={rotulo === 'Ligações' ? 'Referências' : rotulo}>
+                  <Ico className="h-6 w-6" /><span className="rot !text-[8px] !tracking-[.08em]">{rotulo}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
+      ) : null}
+
+      {aberto === 'cores' ? (
+        <Painel titulo="Marca-texto" sub={refSel} fechar={() => setAberto(null)}>
+          <div className="flex flex-wrap items-center gap-3">
+            {Object.entries(CORES).map(([k, c]) => <button key={k} type="button" className="h-12 w-12 rounded-full border border-line" style={{ background: c }} onClick={() => pintar(k)} aria-label={`Marcar em ${NOME_COR[k]}`} />)}
+          </div>
+          <div className="mt-4 flex gap-2"><button type="button" className="btn flex-1" onClick={() => pintar('')}>Tirar a marca</button><button type="button" className="btn flex-1" onClick={copiar}>Copiar texto</button></div>
+        </Painel>
+      ) : null}
+      {aberto === 'nota' && primeiro ? <PainelNota chave={`${pos.l}.${pos.c}.${primeiro}`} rotulo={formatarRef({ l: pos.l, c: pos.c, v: primeiro })} fechar={() => setAberto(null)} /> : null}
+      {aberto === 'refs' && primeiro ? <PainelRefs l={pos.l} c={pos.c} v={primeiro} biblia={pt} fechar={() => setAberto(null)} /> : null}
+      {aberto === 'estudos' ? <PainelEstudos l={pos.l} c={pos.c} fechar={() => setAberto(null)} /> : null}
+      {aberto === 'usar' ? <PainelUsar refChave={chaveSel} rotulo={refSel} fechar={() => setAberto(null)} /> : null}
+      {aberto === 'cartao' ? <PainelCartao texto={textoSel} livro={nomeLivro} cap={pos.c + 1} versos={faixas(selOrdenada)} sigla={versao.sigla} fechar={() => setAberto(null)} /> : null}
+
+      {aberto === 'menu' ? (
+        <Painel titulo="Bíblia" sub="Versão, livro e capítulo" fechar={() => setAberto(null)}>
+          <label className="rotulo" htmlFor="bVersao">Qual Bíblia ler</label>
+          <select id="bVersao" className="campo" value={versaoId} onChange={(e) => trocarVersao(e.target.value)}>{VERSOES.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}</select>
+          <label className="rotulo mt-4" htmlFor="bComparar">Comparar com (aparece abaixo de cada versículo)</label>
+          <select id="bComparar" className="campo" value={comparar} onChange={(e) => { setComparar(e.target.value); pref.gravar('biblia-comparar', e.target.value); }}>
+            <option value="">Nenhuma</option>{VERSOES.filter((v) => v.id !== versaoId).map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
+          </select>
+          {versao.idioma === 'he' ? <label className="mt-3 flex items-center gap-2 text-[15px]"><input type="checkbox" className="h-5 w-5" checked={translit} onChange={(e) => { setTranslit(e.target.checked); pref.gravar('biblia-translit', e.target.checked); }} />Mostrar a transliteração (como se lê)</label> : null}
+          <p className="ajuda">Almeida Revista e Corrigida e Revista e Atualizada entram aqui quando houver licença da Sociedade Bíblica do Brasil.</p>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <div><label className="rotulo" htmlFor="bLivro">Livro</label>
+              <select id="bLivro" className="campo" value={pos.l} onChange={(e) => { setAberto(null); irPara(Number(e.target.value), 0); }}>
+                {(!versao.livros || versao.livros[0] === 0) ? <optgroup label="Antigo Testamento">{LIVROS.slice(0, 39).map((n, i) => <option key={i} value={i}>{n}</option>)}</optgroup> : null}
+                {(!versao.livros || versao.livros[1] === 65) ? <optgroup label="Novo Testamento">{LIVROS.slice(39).map((n, i) => <option key={i + 39} value={i + 39}>{n}</option>)}</optgroup> : null}
+              </select></div>
+            <div><label className="rotulo" htmlFor="bCap">Capítulo</label>
+              <select id="bCap" className="campo" value={pos.c} onChange={(e) => { setAberto(null); irPara(pos.l, Number(e.target.value)); }}>{biblia[pos.l][2].map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></div>
+          </div>
+          <p className="rotulo mt-4">Tamanho da letra</p>
+          <div className="flex items-center gap-3">
+            <button type="button" className="redondo" onClick={() => { const n = Math.max(14, tam - 1); setTam(n); pref.gravar('biblia-tam', n); }} aria-label="Diminuir a letra">A−</button>
+            <span className="rot">{tam}</span>
+            <button type="button" className="redondo" onClick={() => { const n = Math.min(30, tam + 1); setTam(n); pref.gravar('biblia-tam', n); }} aria-label="Aumentar a letra">A+</button>
+          </div>
+        </Painel>
+      ) : null}
+
+      {aberto === 'busca' ? (
+        <Painel titulo="Buscar" sub={versao.nome} fechar={() => { setAberto(null); setAchados(null); }}>
+          <form onSubmit={buscar} className="flex gap-2">
+            <input className="campo" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder='Palavras, "frase exata" ou Jo 3:16' aria-label="Buscar na Bíblia" autoFocus />
+            <button type="submit" className="btn btn-pri">Buscar</button>
+          </form>
+          <div className="mt-3 flex gap-2"><button type="button" className="btn btn-mini" onClick={verDestaques}>Textos marcados</button><button type="button" className="btn btn-mini" onClick={verNotas}>Com anotação</button></div>
+          {achados ? (
+            <section className="mt-4" aria-label="Resultados">
+              <p className="rot mb-2">{achados.titulo}</p>
+              <div className="flex flex-col gap-2">
+                {achados.lista.slice(0, achados.mostrar).map(({ l, c, v }) => {
+                  const cor = dados.destaques[`${l}.${c}.${v}`];
+                  return (
+                    <button key={`${l}.${c}.${v}`} type="button" className="cartao !p-3 text-left text-[15px]" onClick={() => { setAberto(null); irPara(l, c, v); }}>
+                      <b className="flex items-center gap-1.5">{cor ? <span className="inline-block h-3 w-3 rounded-full" style={{ background: CORES[cor] }} /> : null}{LIVROS[l]} {c + 1}:{v}</b>
+                      <span dir={rtl ? 'rtl' : undefined}>{limparVerso(biblia[l]?.[2]?.[c]?.[v - 1] || pt[l]?.[2]?.[c]?.[v - 1] || '')}</span>
+                    </button>);
+                })}
+                {achados.lista.length > achados.mostrar ? <button type="button" className="btn" onClick={() => setAchados({ ...achados, mostrar: achados.mostrar + 60 })}>Mostrar mais ({achados.lista.length - achados.mostrar})</button> : null}
+                {!achados.lista.length ? <p className="text-mute">Nada encontrado.</p> : null}
+              </div>
+            </section>
+          ) : null}
+        </Painel>
       ) : null}
     </>
   );
