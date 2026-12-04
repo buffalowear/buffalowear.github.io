@@ -37,12 +37,13 @@
   var semAcento = function (t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var nomeCompleto = function (p) { return p.nome + (p.marca ? ' ' + p.marca : ''); };
   var dinheiro = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
-  // Parcelamento do Manual da Marca: calçado em 10x sem juros; roupa até R$ 100 em 3x; acima disso em 6x.
+  // Parcelamento: calçado e relógio em 10x sem juros; roupa até R$ 100 em 3x; acima disso em 6x.
   var parcelas = function (p) {
-    if (!p.preco || p.cat === 'relogios') return '';   // relógio ainda não tem regra de parcelamento definida
-    var n = p.cat === 'calcados' ? 10 : (p.preco <= 100 ? 3 : 6);
+    if (!p.preco) return '';
+    var dez = p.cat === 'calcados' || p.cat === 'relogios';
+    var n = dez ? 10 : (p.preco <= 100 ? 3 : 6);
     var valor = Math.floor(p.preco / n * 100) / 100;
-    return 'ou ' + n + 'x de ' + dinheiro(valor) + (p.cat === 'calcados' ? ' sem juros' : '');
+    return 'ou ' + n + 'x de ' + dinheiro(valor) + (dez ? ' sem juros' : '');
   };
 
   // ---- Cartão de produto ----
