@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha conta · Buffalo Wear</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#002118">
+<link rel="icon" href="img/simbolo-positivo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=11">
+<link rel="stylesheet" href="conta.css?v=4">
+</head>
+<body class="pagina-conta">
+
+<header class="topo">
+  <div class="topo-in conta-topo">
+    <a class="link" href="index.html"><span aria-hidden="true">←</span> Voltar à loja</a>
+    <a class="marca" href="index.html" aria-label="Buffalo Wear, início">
+      <img src="img/tipografia-positivo.svg" alt="Buffalo Wear" width="170" height="26">
+    </a>
+    <button class="link" id="btn-sair" type="button" hidden>Sair</button>
+  </div>
+</header>
+
+<p class="faixa-demo" id="faixa-demo" hidden>Demonstração: dados de exemplo. Nenhum cliente real aparece aqui.</p>
+
+<main class="area-conta" id="conteudo">
+
+  <!-- 1. Entrar -->
+  <section class="cartao-conta" id="tela-entrar" aria-labelledby="t-entrar">
+    <p class="sobre escuro">Minha conta</p>
+    <h1 id="t-entrar">Entre para ver seu cashback</h1>
+    <p class="conta-apoio">Saldo, data de vencimento e suas compras na Buffalo, em um só lugar.</p>
+
+    <button class="btn contorno largo" id="btn-google" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="g"><path d="M21.6 12.2c0-.7-.1-1.300-.2-2H12v3.800h5.400a4.600 4.600 0 01-2 3v2.500h3.200c1.900-1.700 3-4.300 3-7.300z"/><path d="M12 22c2.700 0 5-.9 6.600-2.500l-3.200-2.500c-.9.600-2 1-3.400 1-2.600 0-4.800-1.800-5.600-4.100H3.100v2.600A10 10 0 0012 22z"/><path d="M6.400 13.900a6 6 0 010-3.800V7.500H3.100a10 10 0 000 9l3.300-2.600z"/><path d="M12 6c1.500 0 2.800.5 3.800 1.500l2.900-2.900A10 10 0 003.100 7.500l3.300 2.600C7.200 7.800 9.400 6 12 6z"/></svg>
+      Entrar com Google
+    </button>
+    <p class="ou"><span>ou</span></p>
+
+    <form id="form-entrar" novalidate>
+      <label for="en-doc">CPF ou e-mail</label>
+      <input id="en-doc" type="text" inputmode="email" autocomplete="username" required>
+      <label for="en-senha">Senha</label>
+      <input id="en-senha" type="password" autocomplete="current-password" required>
+      <p class="erro" id="en-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Entrar</button>
+    </form>
+
+    <div class="conta-pe">
+      <p><strong>Já comprou na loja e nunca entrou aqui?</strong> Seu cadastro já existe. É só confirmar que é você.</p>
+      <button class="btn contorno largo" type="button" data-ir="tela-primeiro">Primeiro acesso</button>
+      <button class="link" type="button" data-ir="tela-esqueci">Esqueci minha senha</button>
+    </div>
+  </section>
+
+  <!-- 2. Primeiro acesso: achar o pré-cadastro -->
+  <section class="cartao-conta" id="tela-primeiro" aria-labelledby="t-primeiro" hidden>
+    <p class="sobre escuro">Passo 1 de 3</p>
+    <h1 id="t-primeiro">Vamos achar seu cadastro</h1>
+    <p class="conta-apoio">Digite o CPF ou o celular que você informou na loja. A gente manda um código no seu WhatsApp para confirmar que é você.</p>
+    <form id="form-primeiro" novalidate>
+      <label for="pr-doc">CPF ou celular com DDD</label>
+      <input id="pr-doc" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00 ou (37) 90000-0000" required>
+      <p class="erro" id="pr-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Enviar código pelo WhatsApp</button>
+    </form>
+    <button class="link" type="button" data-ir="tela-entrar">Já tenho senha</button>
+  </section>
+
+  <!-- 3. Código -->
+  <section class="cartao-conta" id="tela-codigo" aria-labelledby="t-codigo" hidden>
+    <p class="sobre escuro">Passo 2 de 3</p>
+    <h1 id="t-codigo">Digite o código</h1>
+    <p class="conta-apoio">Mandamos um código de 6 números para o WhatsApp <strong id="cd-telefone"></strong>. Ele vale por 10 minutos.</p>
+    <form id="form-codigo" novalidate>
+      <label for="cd-codigo">Código</label>
+      <input id="cd-codigo" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <p class="erro" id="cd-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Confirmar</button>
+    </form>
+    <button class="link" type="button" id="cd-reenviar">Não chegou? Enviar de novo</button>
+    <p class="nota">O número não é mais seu? <a data-zap="Olá! Quero atualizar meu celular no cadastro da Buffalo Wear." href="#">Fale com a loja</a> para atualizar.</p>
+  </section>
+
+  <!-- 4. Criar senha -->
+  <section class="cartao-conta" id="tela-senha" aria-labelledby="t-senha" hidden>
+    <p class="sobre escuro">Passo 3 de 3</p>
+    <h1 id="t-senha">Crie sua senha</h1>
+    <p class="conta-apoio">Olá, <strong id="sn-nome"></strong>. Confirme seu e-mail e escolha uma senha para entrar das próximas vezes.</p>
+    <form id="form-senha" novalidate>
+      <label for="sn-email">E-mail</label>
+      <input id="sn-email" type="email" autocomplete="email" required>
+      <label for="sn-senha">Senha (mínimo 8 caracteres)</label>
+      <input id="sn-senha" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="marcar"><input id="sn-aceite" type="checkbox" required> <span>Aceito receber meu cashback e avisos da Buffalo pelo WhatsApp. Posso sair quando quiser.</span></label>
+      <p class="erro" id="sn-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Concluir cadastro</button>
+    </form>
+    <p class="ou"><span>ou</span></p>
+    <button class="btn contorno largo" id="sn-google" type="button">Usar minha conta Google</button>
+  </section>
+
+  <!-- 5. Não achou o cadastro -->
+  <section class="cartao-conta" id="tela-novo" aria-labelledby="t-novo" hidden>
+    <p class="sobre escuro">Cadastro</p>
+    <h1 id="t-novo">Ainda não achamos você</h1>
+    <p class="conta-apoio">Não encontramos compra com esse CPF ou celular. Preencha seus dados: quando você comprar na loja, o cashback já entra na sua conta.</p>
+    <form id="form-novo" novalidate>
+      <label for="nv-nome">Nome completo</label>
+      <input id="nv-nome" type="text" autocomplete="name" required>
+      <label for="nv-cpf">CPF</label>
+      <input id="nv-cpf" type="text" inputmode="numeric" autocomplete="off" required>
+      <label for="nv-cel">Celular com DDD (WhatsApp)</label>
+      <input id="nv-cel" type="tel" autocomplete="tel-national" required>
+      <label for="nv-nasc">Data de nascimento</label>
+      <input id="nv-nasc" type="date" autocomplete="bday">
+      <p class="erro" id="nv-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Continuar</button>
+    </form>
+    <button class="link" type="button" data-ir="tela-primeiro">Tentar outro CPF ou celular</button>
+  </section>
+
+  <!-- Esqueci minha senha: link por e-mail -->
+  <section class="cartao-conta" id="tela-esqueci" aria-labelledby="t-esqueci" hidden>
+    <p class="sobre escuro">Minha conta</p>
+    <h1 id="t-esqueci">Esqueci minha senha</h1>
+    <p class="conta-apoio">Digite o e-mail do seu cadastro. A gente manda um link para você criar uma senha nova.</p>
+    <form id="form-esqueci" novalidate>
+      <label for="eq-email">E-mail</label>
+      <input id="eq-email" type="email" autocomplete="email" required>
+      <p class="erro" id="eq-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Enviar link por e-mail</button>
+    </form>
+    <p class="nota">Não lembra o e-mail? <a data-zap="Olá! Esqueci o e-mail do meu cadastro no site da Buffalo Wear." href="#">Fale com a loja</a>.</p>
+    <button class="link" type="button" data-ir="tela-entrar">Voltar</button>
+  </section>
+
+  <!-- Senha nova (chega aqui pelo link do e-mail) -->
+  <section class="cartao-conta" id="tela-nova-senha" aria-labelledby="t-nova" hidden>
+    <p class="sobre escuro">Minha conta</p>
+    <h1 id="t-nova">Crie uma senha nova</h1>
+    <form id="form-nova-senha" novalidate>
+      <label for="ns-senha">Senha nova (mínimo 8 caracteres)</label>
+      <input id="ns-senha" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="erro" id="ns-erro" role="alert" hidden></p>
+      <button class="btn escuro largo" type="submit">Salvar senha</button>
+    </form>
+  </section>
+
+  <!-- 6. Meu cashback -->
+  <section class="painel" id="tela-painel" aria-labelledby="t-painel" hidden>
+    <div class="painel-cab">
+      <p class="sobre escuro">Meu cashback</p>
+      <h1 id="t-painel">Olá, <span id="pn-nome"></span></h1>
+    </div>
+
+    <div class="saldo">
+      <div class="saldo-principal">
+        <p class="rotulo-s">Saldo disponível</p>
+        <p class="saldo-valor" id="pn-saldo">R$ 0,00</p>
+        <p class="saldo-nota" id="pn-vence"></p>
+      </div>
+      <dl class="saldo-lado">
+        <div><dt>Próximo vencimento</dt><dd id="pn-prox">—</dd></div>
+        <div><dt>Já usado</dt><dd id="pn-usado">R$ 0,00</dd></div>
+        <div><dt>Compras</dt><dd id="pn-qtd">0</dd></div>
+      </dl>
+    </div>
+    <p class="como-usar">Use o saldo como desconto na próxima compra. É só informar seu CPF no caixa da loja ou <a data-zap="Olá! Quero usar meu cashback em uma compra." href="#">chamar no WhatsApp</a>.</p>
+
+    <h2>Cashback por compra</h2>
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead><tr><th>Compra</th><th>Valor</th><th>Cashback</th><th>Vence em</th><th>Situação</th></tr></thead>
+        <tbody id="pn-creditos"></tbody>
+      </table>
+    </div>
+
+    <h2>Minhas compras</h2>
+    <ul class="compras" id="pn-compras"></ul>
+    <p class="vazio" id="pn-vazio" hidden>Você ainda não tem compras registradas. Quando comprar na loja, elas aparecem aqui.</p>
+  </section>
+
+</main>
+
+<div class="recado" id="recado" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="conta.js?v=3"></script>
+</body>
+</html>

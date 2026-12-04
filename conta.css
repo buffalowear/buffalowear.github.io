@@ -1,0 +1,68 @@
+/* Buffalo Wear · Minha conta e cashback. Usa as cores e fontes de estilo.css. */
+.pagina-conta { background: var(--fundo-foto); min-height: 100vh; }
+.conta-topo { grid-template-columns: 1fr auto 1fr; }
+.conta-topo > :last-child { justify-self: end; }
+.conta-topo .link { border-bottom: 0; }
+.faixa-demo { margin: 0; padding: 10px var(--lado); background: var(--areia); color: var(--branco); font: 500 12px/1.4 var(--texto); letter-spacing: .06em; text-align: center; }
+
+.area-conta { padding: clamp(24px, 5vw, 64px) var(--lado) 80px; display: grid; justify-items: center; }
+.cartao-conta { width: min(460px, 100%); display: grid; gap: 14px; padding: clamp(24px, 4vw, 40px); background: var(--branco); border: 1px solid var(--linha); }
+.cartao-conta[hidden], .painel[hidden] { display: none; }
+.cartao-conta h1, .painel h1 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; }
+.conta-apoio { color: var(--texto-2); }
+.cartao-conta form { display: grid; gap: 8px; margin-top: 6px; }
+.cartao-conta label { font: 500 12px/1.4 var(--texto); letter-spacing: .06em; margin-top: 8px; }
+.cartao-conta input[type="text"], .cartao-conta input[type="email"], .cartao-conta input[type="password"], .cartao-conta input[type="tel"], .cartao-conta input[type="date"] {
+  width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--verde); border-radius: 0; background: var(--branco); color: var(--verde); font: 400 16px var(--texto);
+}
+.cartao-conta input.codigo { font: 500 26px var(--titulo); letter-spacing: .4em; text-align: center; }
+.cartao-conta form .btn { margin-top: 14px; }
+.btn.largo { width: 100%; gap: 10px; }
+.btn .g { width: 18px; height: 18px; fill: currentColor; }
+.marcar { display: flex; gap: 10px; align-items: flex-start; font: 400 13px/1.5 var(--texto) !important; letter-spacing: 0 !important; }
+.marcar input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--verde); flex: none; }
+.erro { padding: 10px 12px; background: var(--creme); color: var(--verde); font-size: 13px; border-left: 3px solid var(--verde); }
+.ou { display: flex; align-items: center; gap: 12px; color: var(--texto-2); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+.conta-pe { display: grid; gap: 12px; justify-items: start; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--linha); font-size: 14px; }
+.cartao-conta > .link, .conta-pe .link { justify-self: start; border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 6px 0; }
+
+/* Painel do cashback */
+.painel { width: min(960px, 100%); display: grid; gap: 22px; }
+.painel h2 { font-size: 20px; letter-spacing: .08em; text-transform: uppercase; margin-top: 14px; }
+.saldo { display: grid; grid-template-columns: 1.2fr 1fr; background: var(--verde); color: var(--creme); }
+.saldo-principal { padding: clamp(24px, 4vw, 44px); display: grid; gap: 6px; align-content: center; }
+.rotulo-s { font: 500 11px/1.4 var(--texto); letter-spacing: .18em; text-transform: uppercase; }
+.saldo-valor { font: 600 clamp(40px, 7vw, 64px)/1 var(--titulo); color: var(--branco); font-variant-numeric: tabular-nums; }
+.saldo-nota { font-size: 14px; }
+.saldo-lado { margin: 0; display: grid; border-left: 1px solid rgba(219, 212, 196, .25); }
+.saldo-lado div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px clamp(18px, 3vw, 32px); border-bottom: 1px solid rgba(219, 212, 196, .25); }
+.saldo-lado div:last-child { border-bottom: 0; }
+.saldo-lado dt { font: 500 11px/1.4 var(--texto); letter-spacing: .14em; text-transform: uppercase; }
+.saldo-lado dd { margin: 0; font: 500 18px var(--titulo); color: var(--branco); font-variant-numeric: tabular-nums; }
+.como-usar { padding: 14px 16px; background: var(--branco); border: 1px solid var(--linha); font-size: 14px; }
+.tabela-rolagem { overflow-x: auto; background: var(--branco); border: 1px solid var(--linha); }
+.tabela { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabela th { text-align: left; padding: 12px 14px; font: 500 11px/1.4 var(--texto); letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2); border-bottom: 1px solid var(--linha); }
+.tabela td { padding: 13px 14px; border-bottom: 1px solid var(--linha); }
+.tabela tr:last-child td { border-bottom: 0; }
+.etiqueta { display: inline-block; padding: 4px 8px; font: 600 10px/1.2 var(--texto); letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--verde); }
+.etiqueta.disponivel { background: var(--verde); color: var(--creme); }
+.etiqueta.vencendo { background: var(--creme); }
+.etiqueta.usado, .etiqueta.vencido { border-color: var(--linha); color: var(--texto-2); }
+.compras { display: grid; gap: 1px; background: var(--linha); border: 1px solid var(--linha); }
+.compras li { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: baseline; padding: 14px 16px; background: var(--branco); font-size: 14px; }
+.compras .data { font: 500 13px var(--texto); color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.compras .valor { font: 500 16px var(--titulo); font-variant-numeric: tabular-nums; }
+.compras .itens { min-width: 0; }
+
+@media (max-width: 700px) {
+  .saldo { grid-template-columns: 1fr; }
+  .saldo-lado { border-left: 0; border-top: 1px solid rgba(219, 212, 196, .25); }
+  .compras li { grid-template-columns: 1fr auto; }
+  .compras .itens { grid-column: 1 / -1; order: 3; }
+  .conta-topo .link { font-size: 11px; letter-spacing: .08em; }
+}
+.tabela td, .tabela th { white-space: nowrap; }
+
+.cartao-conta [hidden] { display: none !important; }
