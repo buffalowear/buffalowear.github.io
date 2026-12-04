@@ -152,7 +152,12 @@
     $$('#j-fotos button').forEach(function (b) {
       var esta = b.dataset.foto === nome;
       b.setAttribute('aria-current', String(esta));
-      if (esta && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // Só a fileira de miniaturas anda para o lado; a janela não pode descer junto.
+      if (esta) {
+        var fila = b.parentNode, fr = fila.getBoundingClientRect(), br = b.getBoundingClientRect();
+        if (br.left < fr.left) fila.scrollLeft -= fr.left - br.left;
+        else if (br.right > fr.right) fila.scrollLeft += br.right - fr.right;
+      }
     });
     var fotos = atual.fotos || [nome];
     atual.foto = Math.max(0, fotos.indexOf(nome));
