@@ -66,3 +66,26 @@
 .tabela td, .tabela th { white-space: nowrap; }
 
 .cartao-conta [hidden] { display: none !important; }
+
+/* Painel da loja */
+.painel [hidden] { display: none !important; }
+.busca-painel { display: grid; gap: 8px; padding: 18px; background: var(--branco); border: 1px solid var(--linha); }
+.busca-painel label, .calculo label { font: 500 12px/1.4 var(--texto); letter-spacing: .06em; }
+.busca-linha { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.busca-linha input, .calculo input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--verde); border-radius: 0; background: var(--branco); color: var(--verde); font: 400 16px var(--texto); }
+.resultados li { padding: 0; display: block; }
+.resultado { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 14px 16px; background: var(--branco); border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.resultado:hover, .resultado:focus-visible { background: var(--creme); }
+.ficha { display: grid; gap: 22px; padding-top: 10px; border-top: 1px solid var(--linha); }
+.ficha-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.ficha-cab h2 { margin-top: 14px; font-size: 26px; letter-spacing: 0; text-transform: none; }
+.calculo { display: grid; gap: 8px; align-content: center; padding: clamp(20px, 3vw, 32px); border-left: 1px solid rgba(219, 212, 196, .25); }
+.calculo-resposta { font-size: 14px; line-height: 1.5; min-height: 3em; }
+.calculo-resposta strong { font: 600 22px var(--titulo); color: var(--branco); }
+.calculo-resposta span { font-size: 12px; opacity: .8; }
+.compras em { font-style: normal; color: var(--texto-2); }
+.painel-pe { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: 18px; border-top: 1px solid var(--linha); }
+@media (max-width: 700px) {
+  .busca-linha { grid-template-columns: 1fr; }
+  .calculo { border-left: 0; border-top: 1px solid rgba(219, 212, 196, .25); }
+}

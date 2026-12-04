@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da loja · Buffalo Wear</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#002118">
+<link rel="icon" href="img/simbolo-positivo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="stylesheet" href="conta.css?v=5">
+</head>
+<body class="pagina-conta">
+
+<header class="topo">
+  <div class="topo-in conta-topo">
+    <a class="link" href="index.html"><span aria-hidden="true">←</span> Site da loja</a>
+    <a class="marca" href="painel.html" aria-label="Painel da loja Buffalo Wear">
+      <img src="img/tipografia-positivo.svg" alt="Buffalo Wear" width="170" height="26">
+    </a>
+    <button class="link" id="btn-sair" type="button" hidden>Sair</button>
+  </div>
+</header>
+
+<p class="faixa-demo" id="faixa-demo" hidden>Demonstração: dados de exemplo. Nenhum cliente real aparece aqui.</p>
+
+<main class="area-conta">
+
+  <!-- Entrar -->
+  <section class="cartao-conta" id="tela-entrar" aria-labelledby="t-entrar">
+    <p class="sobre escuro">Painel da loja</p>
+    <h1 id="t-entrar">Cashback dos clientes</h1>
+    <p class="conta-apoio">Só para a equipe da Buffalo. Entre com a conta Google da loja.</p>
+    <button class="btn escuro largo" id="btn-google" type="button">Entrar com Google</button>
+    <p class="erro" id="en-erro" role="alert" hidden></p>
+  </section>
+
+  <!-- Sem acesso -->
+  <section class="cartao-conta" id="tela-negado" aria-labelledby="t-negado" hidden>
+    <p class="sobre escuro">Painel da loja</p>
+    <h1 id="t-negado">Esta conta não tem acesso</h1>
+    <p class="conta-apoio">Você entrou com <strong id="ng-email"></strong>, que não está na lista da equipe. Saia e entre com a conta Google da loja.</p>
+    <button class="btn contorno largo" type="button" id="ng-sair">Sair e trocar de conta</button>
+    <a class="link" href="cashback.html">Sou cliente, quero ver meu cashback</a>
+  </section>
+
+  <!-- Painel -->
+  <section class="painel" id="tela-painel" aria-labelledby="t-painel" hidden>
+    <div>
+      <p class="sobre escuro">Painel da loja</p>
+      <h1 id="t-painel">Cashback dos clientes</h1>
+    </div>
+
+    <div class="saldo">
+      <div class="saldo-principal">
+        <p class="rotulo-s">Saldo dos clientes a vencer</p>
+        <p class="saldo-valor" id="rs-saldo">R$ 0,00</p>
+        <p class="saldo-nota" id="rs-regra"></p>
+      </div>
+      <dl class="saldo-lado">
+        <div><dt>Gerado no mês</dt><dd id="rs-gerado">R$ 0,00</dd></div>
+        <div><dt>Usado no mês</dt><dd id="rs-usado">R$ 0,00</dd></div>
+        <div><dt>Clientes · com conta no site</dt><dd id="rs-clientes">0</dd></div>
+      </dl>
+    </div>
+
+    <form class="busca-painel" id="form-busca" novalidate>
+      <label for="bs-termo">Buscar cliente por CPF, celular ou nome</label>
+      <div class="busca-linha">
+        <input id="bs-termo" type="text" autocomplete="off" placeholder="Ex.: 123.456 ou 99863 ou João">
+        <button class="btn escuro" type="submit">Buscar</button>
+      </div>
+      <p class="erro" id="bs-erro" role="alert" hidden></p>
+    </form>
+    <ul class="compras resultados" id="bs-lista" hidden></ul>
+
+    <!-- Ficha do cliente -->
+    <div class="ficha" id="ficha" hidden>
+      <div class="ficha-cab">
+        <div>
+          <h2 id="fc-nome"></h2>
+          <p class="nota" id="fc-dados"></p>
+        </div>
+        <span class="etiqueta" id="fc-conta"></span>
+      </div>
+
+      <div class="saldo">
+        <div class="saldo-principal">
+          <p class="rotulo-s">Saldo disponível</p>
+          <p class="saldo-valor" id="fc-saldo">R$ 0,00</p>
+          <p class="saldo-nota" id="fc-vence"></p>
+        </div>
+        <form class="calculo" id="form-calculo" novalidate>
+          <label for="cl-valor">Valor da compra de agora</label>
+          <input id="cl-valor" type="text" inputmode="decimal" placeholder="0,00">
+          <p class="calculo-resposta" id="cl-resposta">Digite o valor para ver quanto dá para usar.</p>
+        </form>
+      </div>
+      <p class="como-usar">Para dar baixa, lance no pedido do Bling uma parcela com a forma de pagamento <strong>CASHBACK</strong> no valor usado. O saldo daqui e do site do cliente atualiza sozinho de hora em hora, ou na hora pelo botão abaixo.</p>
+
+      <h2>Cashback por compra</h2>
+      <div class="tabela-rolagem">
+        <table class="tabela">
+          <thead><tr><th>Compra</th><th>Valor</th><th>Cashback</th><th>Usado</th><th>Vence em</th><th>Situação</th></tr></thead>
+          <tbody id="fc-creditos"></tbody>
+        </table>
+      </div>
+
+      <h2>Compras</h2>
+      <ul class="compras" id="fc-compras"></ul>
+    </div>
+
+    <div class="painel-pe">
+      <button class="btn contorno" type="button" id="btn-atualizar">Buscar vendas novas no Bling</button>
+      <p class="nota" id="rs-ultima"></p>
+    </div>
+  </section>
+
+</main>
+
+<div class="recado" id="recado" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="painel.js?v=1"></script>
+</body>
+</html>

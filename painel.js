@@ -1,0 +1,191 @@
+/* Buffalo Wear · Painel da loja (consulta de cashback).
+   Só abre para quem entra com uma conta Google que está na lista "equipe" do banco.
+   painel.html?demo=1 mostra a tela com dados de exemplo. */
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    supabaseUrl: 'https://nqlwugdrabcszcvstoyq.supabase.co',
+    supabaseKey: 'sb_publishable_o6_bdFBAKdJl5cQm6UbQ8g_iLVHiR75',   // chave pública, pode ficar no site
+    diasAviso: 15
+  };
+  var DEMO = /[?&]demo=1/.test(location.search);
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var dinheiro = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var dataBR = function (iso) { var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  var hojeISO = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var diasAte = function (iso) { return Math.round((new Date(iso + 'T00:00:00') - new Date(hojeISO() + 'T00:00:00')) / 86400000); };
+  var cpfBR = function (c) { return c ? c.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : 'sem CPF'; };
+  var celBR = function (c) { return c ? c.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3') : 'sem celular'; };
+
+  // ---------- Dados de exemplo (só na demonstração) ----------
+  var EX_CLIENTE = {
+    id: 'ex', nome: 'Cliente Exemplo', cpf: '00000000000', celular: '37900000000', email: '', tem_conta: true, saldo: 37.3, proximo: '2027-02-28',
+    creditos: [
+      { compra: '2026-12-03', valor: 173, cashback: 17.3, vence: '2027-02-28', usado: 0 },
+      { compra: '2026-12-01', valor: 350, cashback: 35, vence: '2027-02-28', usado: 15 }
+    ],
+    compras: [
+      { data: '2026-12-03', valor: 188, usado: 15, numero: 2, itens: 'Polo Piquet · Marinho · M' },
+      { data: '2026-12-01', valor: 350, usado: 0, numero: 1, itens: 'Tênis Democrata Jake · Caramelo · 41' }
+    ]
+  };
+  var EX_RESUMO = { clientes: 16, com_conta: 3, saldo_total: 363.99, usado_mes: 15, gerado_mes: 363.99, ultima_venda: new Date().toISOString(), regra: { mes: '2026-12', percentual: 10, validade: '2027-02-28', limite_uso: 25 } };
+
+  var sb = (!DEMO && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+  function rpc(nome, args) {
+    return sb.rpc(nome, args || {}).then(function (r) { if (r.error) throw new Error(/sem acesso/.test(r.error.message) ? 'sem acesso' : 'falha'); return r.data; });
+  }
+  var API = DEMO ? {
+    sessao: function () { return Promise.resolve({ user: { email: 'demonstracao' } }); },
+    entrar: function () { return Promise.resolve(); },
+    resumo: function () { return Promise.resolve(EX_RESUMO); },
+    buscar: function () { return Promise.resolve([EX_CLIENTE]); },
+    cliente: function () { return Promise.resolve(EX_CLIENTE); },
+    atualizar: function () { return Promise.resolve(); },
+    sair: function () { return Promise.resolve(); }
+  } : {
+    sessao: function () { return sb.auth.getSession().then(function (r) { return r.data.session; }); },
+    entrar: function () { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }).then(function (r) { if (r.error) throw new Error('falha'); }); },
+    resumo: function () { return rpc('painel_resumo'); },
+    buscar: function (termo) { return rpc('painel_buscar', { p_termo: termo }); },
+    cliente: function (id) { return rpc('painel_cliente', { p_id: id }); },
+    atualizar: function () { return rpc('painel_atualizar'); },
+    sair: function () { return sb.auth.signOut(); }
+  };
+
+  var estado = { regra: null, cliente: null };
+  function ir(id) {
+    $$('main > section').forEach(function (s) { s.hidden = s.id !== id; });
+    $('#btn-sair').hidden = id === 'tela-entrar';
+    window.scrollTo(0, 0);
+  }
+  function erro(id, texto) { var e = $(id); e.textContent = texto || ''; e.hidden = !texto; }
+  var relogio;
+  function recado(texto) {
+    var r = $('#recado'); r.textContent = texto; r.classList.add('ativo');
+    clearTimeout(relogio); relogio = setTimeout(function () { r.classList.remove('ativo'); }, 3500);
+  }
+
+  function mostrarResumo(d) {
+    estado.regra = d.regra;
+    $('#rs-saldo').textContent = dinheiro(d.saldo_total);
+    $('#rs-gerado').textContent = dinheiro(d.gerado_mes);
+    $('#rs-usado').textContent = dinheiro(d.usado_mes);
+    $('#rs-clientes').textContent = d.clientes + ' · ' + d.com_conta;
+    $('#rs-regra').textContent = d.regra
+      ? 'Regra de ' + d.regra.mes.slice(5) + '/' + d.regra.mes.slice(0, 4) + ': ' + Number(d.regra.percentual) + '% do valor pago, vale até ' + dataBR(d.regra.validade) + ', uso de até ' + Number(d.regra.limite_uso) + '% da compra.'
+      : 'Nenhuma regra de cashback cadastrada.';
+    $('#rs-ultima').textContent = d.ultima_venda ? 'Última atualização das vendas: ' + new Date(d.ultima_venda).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.' : '';
+  }
+
+  function situacao(c) {
+    var resta = c.cashback - c.usado;
+    if (resta <= 0.004) return { chave: 'usado', texto: 'Usado' };
+    var d = diasAte(c.vence);
+    if (d < 0) return { chave: 'vencido', texto: 'Vencido' };
+    if (d <= CONFIG.diasAviso) return { chave: 'vencendo', texto: d === 0 ? 'Vence hoje' : 'Vence em ' + d + (d === 1 ? ' dia' : ' dias') };
+    return { chave: 'disponivel', texto: 'Disponível' };
+  }
+
+  function calcular() {
+    var c = estado.cliente, alvo = $('#cl-resposta');
+    var valor = Number(String($('#cl-valor').value).replace(/\./g, '').replace(',', '.'));
+    if (!c || !valor || valor <= 0) { alvo.textContent = 'Digite o valor para ver quanto dá para usar.'; return; }
+    var pct = estado.regra ? Number(estado.regra.limite_uso) : 0;
+    var limite = Math.floor(valor * pct) / 100;
+    var pode = Math.min(limite, Number(c.saldo));
+    alvo.innerHTML = pode > 0
+      ? 'Pode usar <strong>' + dinheiro(pode) + '</strong>. O cliente paga ' + dinheiro(valor - pode) + '.<br><span>Limite de ' + pct + '% desta compra: ' + dinheiro(limite) + '. Saldo: ' + dinheiro(c.saldo) + '.</span>'
+      : 'Este cliente não tem saldo para usar agora.';
+  }
+
+  function mostrarCliente(c) {
+    estado.cliente = c;
+    $('#fc-nome').textContent = c.nome;
+    $('#fc-dados').textContent = 'CPF ' + cpfBR(c.cpf) + ' · ' + celBR(c.celular) + (c.email ? ' · ' + c.email : '');
+    $('#fc-conta').textContent = c.tem_conta ? 'Tem conta no site' : 'Ainda não entrou no site';
+    $('#fc-conta').className = 'etiqueta ' + (c.tem_conta ? 'disponivel' : 'usado');
+    $('#fc-saldo').textContent = dinheiro(c.saldo);
+    $('#fc-vence').textContent = c.proximo ? 'Próximo vencimento: ' + dataBR(c.proximo) + '.' : 'Sem cashback a vencer.';
+    $('#fc-creditos').innerHTML = c.creditos.map(function (k) {
+      var s = situacao(k);
+      return '<tr><td>' + dataBR(k.compra) + '</td><td>' + dinheiro(k.valor) + '</td><td>' + dinheiro(k.cashback) + '</td><td>' + dinheiro(k.usado) +
+        '</td><td>' + dataBR(k.vence) + '</td><td><span class="etiqueta ' + s.chave + '">' + esc(s.texto) + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="6">Nenhum cashback gerado ainda.</td></tr>';
+    $('#fc-compras').innerHTML = c.compras.map(function (p) {
+      return '<li><span class="data">' + dataBR(p.data) + '</span><span class="itens">' + esc(p.itens) +
+        (Number(p.usado) > 0 ? ' <em>(usou ' + dinheiro(p.usado) + ' de cashback)</em>' : '') + '</span><span class="valor">' + dinheiro(p.valor) + '</span></li>';
+    }).join('') || '<li><span class="itens">Nenhuma compra registrada.</span></li>';
+    $('#cl-valor').value = ''; calcular();
+    $('#ficha').hidden = false;
+    $('#ficha').scrollIntoView({ block: 'start' });
+  }
+
+  function abrirPainel() {
+    return API.resumo().then(function (d) { mostrarResumo(d); ir('tela-painel'); });
+  }
+  function iniciar() {
+    API.sessao().then(function (s) {
+      if (!s) return ir('tela-entrar');
+      return abrirPainel().catch(function (e) {
+        if (e.message !== 'sem acesso') throw e;
+        $('#ng-email').textContent = s.user.email || 'uma conta sem e-mail';
+        ir('tela-negado');
+      });
+    }).catch(function () { erro('#en-erro', 'Não deu para abrir o painel agora. Tente de novo.'); ir('tela-entrar'); });
+  }
+
+  // ---------- Eventos ----------
+  $('#btn-google').addEventListener('click', function () {
+    erro('#en-erro');
+    API.entrar().then(function () { if (DEMO) iniciar(); }).catch(function () { erro('#en-erro', 'Não deu para entrar com o Google agora. Tente de novo.'); });
+  });
+  function sair() { API.sair().then(function () { $('#ficha').hidden = true; $('#bs-lista').hidden = true; ir('tela-entrar'); }); }
+  $('#btn-sair').addEventListener('click', sair);
+  $('#ng-sair').addEventListener('click', sair);
+
+  $('#form-busca').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var termo = $('#bs-termo').value.trim();
+    if (termo.replace(/\D/g, '').length < 4 && termo.length < 3) return erro('#bs-erro', 'Digite pelo menos 4 números do CPF ou celular, ou 3 letras do nome.');
+    erro('#bs-erro');
+    API.buscar(termo).then(function (lista) {
+      var ul = $('#bs-lista');
+      $('#ficha').hidden = true;
+      if (!lista.length) { ul.hidden = true; return erro('#bs-erro', 'Nenhum cliente encontrado. Se a compra foi agora, use "Buscar vendas novas no Bling" e tente de novo.'); }
+      if (lista.length === 1) { ul.hidden = true; return API.cliente(lista[0].id).then(mostrarCliente); }
+      ul.innerHTML = lista.map(function (c) {
+        return '<li><button type="button" class="resultado" data-id="' + esc(c.id) + '"><span class="itens"><strong>' + esc(c.nome) + '</strong><br>CPF ' + esc(cpfBR(c.cpf)) + ' · ' + esc(celBR(c.celular)) +
+          '</span><span class="valor">' + dinheiro(c.saldo) + '</span></button></li>';
+      }).join('');
+      ul.hidden = false;
+    }).catch(function () { erro('#bs-erro', 'Não deu para buscar agora. Tente de novo.'); });
+  });
+  $('#bs-lista').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]');
+    if (b) API.cliente(b.dataset.id).then(mostrarCliente).catch(function () { erro('#bs-erro', 'Não deu para abrir esse cliente.'); });
+  });
+  $('#form-calculo').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('#cl-valor').addEventListener('input', calcular);
+
+  $('#btn-atualizar').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.style.opacity = .6;
+    recado('Buscando vendas no Bling. Leva uns 20 segundos.');
+    API.atualizar().then(function () {
+      setTimeout(function () {
+        API.resumo().then(mostrarResumo);
+        if (estado.cliente && !$('#ficha').hidden) API.cliente(estado.cliente.id).then(mostrarCliente);
+        recado('Vendas atualizadas.');
+        b.disabled = false; b.style.opacity = 1;
+      }, DEMO ? 800 : 20000);
+    }).catch(function () { recado('Não deu para atualizar agora.'); b.disabled = false; b.style.opacity = 1; });
+  });
+
+  // ---------- Início ----------
+  $('#faixa-demo').hidden = !DEMO;
+  iniciar();
+})();
