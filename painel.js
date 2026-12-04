@@ -37,7 +37,7 @@
 
   var sb = (!DEMO && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
   function rpc(nome, args) {
-    return sb.rpc(nome, args || {}).then(function (r) { if (r.error) throw new Error(/sem acesso/.test(r.error.message) ? 'sem acesso' : 'falha'); return r.data; });
+    return sb.rpc(nome, args || {}).then(function (r) { if (r.error) throw new Error(/sem acesso/.test(r.error.message) ? 'sem acesso' : /saldo insuficiente/.test(r.error.message) ? 'saldo' : 'falha'); return r.data; });
   }
   var API = DEMO ? {
     sessao: function () { return Promise.resolve({ user: { email: 'demonstracao' } }); },
@@ -46,6 +46,15 @@
     buscar: function () { return Promise.resolve([EX_CLIENTE]); },
     cliente: function () { return Promise.resolve(EX_CLIENTE); },
     atualizar: function () { return Promise.resolve(); },
+    baixar: function (id, valor, motivo) {
+      EX_CLIENTE.saldo = Math.round((EX_CLIENTE.saldo - valor) * 100) / 100;
+      EX_CLIENTE.baixas = [{ id: 'b' + Date.now(), data: hojeISO(), valor: valor, motivo: motivo, por: 'demonstracao', cancelada: false }].concat(EX_CLIENTE.baixas || []);
+      return Promise.resolve(EX_CLIENTE);
+    },
+    desfazer: function (id) {
+      (EX_CLIENTE.baixas || []).forEach(function (b) { if (b.id === id && !b.cancelada) { b.cancelada = true; EX_CLIENTE.saldo = Math.round((EX_CLIENTE.saldo + b.valor) * 100) / 100; } });
+      return Promise.resolve(EX_CLIENTE);
+    },
     sair: function () { return Promise.resolve(); }
   } : {
     sessao: function () { return sb.auth.getSession().then(function (r) { return r.data.session; }); },
@@ -54,10 +63,13 @@
     buscar: function (termo) { return rpc('painel_buscar', { p_termo: termo }); },
     cliente: function (id) { return rpc('painel_cliente', { p_id: id }); },
     atualizar: function () { return rpc('painel_atualizar'); },
+    baixar: function (id, valor, motivo) { return rpc('painel_baixar', { p_cliente: id, p_valor: valor, p_motivo: motivo }); },
+    desfazer: function (id) { return rpc('painel_cancelar_baixa', { p_id: id }); },
     sair: function () { return sb.auth.signOut(); }
   };
 
-  var estado = { regra: null, cliente: null };
+  var estado = { regra: null, cliente: null, pode: 0 };
+  var numero = function (t) { return Number(String(t).replace(/\./g, '').replace(',', '.')); };
   function ir(id) {
     $$('main > section').forEach(function (s) { s.hidden = s.id !== id; });
     $('#btn-sair').hidden = id === 'tela-entrar';
@@ -93,11 +105,14 @@
 
   function calcular() {
     var c = estado.cliente, alvo = $('#cl-resposta');
-    var valor = Number(String($('#cl-valor').value).replace(/\./g, '').replace(',', '.'));
+    var valor = numero($('#cl-valor').value);
+    estado.pode = 0;
     if (!c || !valor || valor <= 0) { alvo.textContent = 'Digite o valor para ver quanto dá para usar.'; return; }
     var pct = estado.regra ? Number(estado.regra.limite_uso) : 0;
     var limite = Math.floor(valor * pct) / 100;
     var pode = Math.min(limite, Number(c.saldo));
+    estado.pode = pode;
+    if (pode > 0) $('#bx-valor').value = pode.toFixed(2).replace('.', ',');
     alvo.innerHTML = pode > 0
       ? 'Pode usar <strong>' + dinheiro(pode) + '</strong>. O cliente paga ' + dinheiro(valor - pode) + '.<br><span>Limite de ' + pct + '% desta compra: ' + dinheiro(limite) + '. Saldo: ' + dinheiro(c.saldo) + '.</span>'
       : 'Este cliente não tem saldo para usar agora.';
@@ -120,6 +135,13 @@
       return '<li><span class="data">' + dataBR(p.data) + '</span><span class="itens">' + esc(p.itens) +
         (Number(p.usado) > 0 ? ' <em>(usou ' + dinheiro(p.usado) + ' de cashback)</em>' : '') + '</span><span class="valor">' + dinheiro(p.valor) + '</span></li>';
     }).join('') || '<li><span class="itens">Nenhuma compra registrada.</span></li>';
+    var baixas = c.baixas || [];
+    $('#fc-baixas-bloco').hidden = !baixas.length;
+    $('#fc-baixas').innerHTML = baixas.map(function (b) {
+      return '<li><span class="data">' + dataBR(b.data) + '</span><span class="itens">' + (b.cancelada ? '<em>Desfeita</em> · ' : '') + esc(b.motivo || 'Sem observação') + ' <em>(' + esc(b.por) + ')</em>' +
+        (b.cancelada ? '' : ' <button type="button" class="link desfazer" data-baixa="' + esc(b.id) + '">Desfazer</button>') + '</span><span class="valor">' + (b.cancelada ? '<s>' + dinheiro(b.valor) + '</s>' : dinheiro(b.valor)) + '</span></li>';
+    }).join('');
+    $('#bx-valor').value = ''; $('#bx-motivo').value = ''; $('#bx-confirma').hidden = true; erro('#bx-erro');
     $('#cl-valor').value = ''; calcular();
     $('#ficha').hidden = false;
     $('#ficha').scrollIntoView({ block: 'start' });
@@ -171,6 +193,38 @@
   });
   $('#form-calculo').addEventListener('submit', function (e) { e.preventDefault(); });
   $('#cl-valor').addEventListener('input', calcular);
+
+  // Baixa manual: pede confirmação antes de lançar.
+  $('#form-baixa').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = estado.cliente, valor = Math.round(numero($('#bx-valor').value) * 100) / 100;
+    $('#bx-confirma').hidden = true;
+    if (!c || !valor || valor <= 0) return erro('#bx-erro', 'Digite o valor da baixa.');
+    if (valor > Number(c.saldo) + 0.004) return erro('#bx-erro', 'O valor passa do saldo disponível (' + dinheiro(c.saldo) + ').');
+    erro('#bx-erro');
+    estado.baixa = valor;
+    $('#bx-pergunta').innerHTML = 'Dar baixa de <strong>' + dinheiro(valor) + '</strong> no cashback de <strong>' + esc(c.nome) + '</strong>? O saldo fica em ' + dinheiro(Number(c.saldo) - valor) + '.';
+    $('#bx-confirma').hidden = false;
+  });
+  $('#bx-nao').addEventListener('click', function () { $('#bx-confirma').hidden = true; });
+  $('#bx-sim').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    API.baixar(estado.cliente.id, estado.baixa, $('#bx-motivo').value.trim()).then(function (c) {
+      recado('Baixa de ' + dinheiro(estado.baixa) + ' lançada.');
+      mostrarCliente(c);
+      API.resumo().then(mostrarResumo);
+    }).catch(function (e) {
+      erro('#bx-erro', e.message === 'saldo' ? 'O valor passa do saldo disponível. Atualize a ficha e confira.' : 'Não deu para lançar a baixa agora. Tente de novo.');
+      $('#bx-confirma').hidden = true;
+    }).then(function () { b.disabled = false; });
+  });
+  $('#fc-baixas').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-baixa]');
+    if (!b) return;
+    if (b.dataset.certeza !== 'sim') { b.dataset.certeza = 'sim'; b.textContent = 'Clique de novo para desfazer'; return; }
+    API.desfazer(b.dataset.baixa).then(function (c) { recado('Baixa desfeita. O saldo voltou.'); mostrarCliente(c); API.resumo().then(mostrarResumo); })
+      .catch(function () { recado('Não deu para desfazer agora.'); });
+  });
 
   $('#btn-atualizar').addEventListener('click', function () {
     var b = this; b.disabled = true; b.style.opacity = .6;

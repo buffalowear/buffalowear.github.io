@@ -89,3 +89,8 @@
   .busca-linha { grid-template-columns: 1fr; }
   .calculo { border-left: 0; border-top: 1px solid rgba(219, 212, 196, .25); }
 }
+.busca-linha.tres { grid-template-columns: 160px 1fr auto; }
+.confirma { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px; background: var(--creme); }
+.confirma p { flex: 1 1 100%; font-size: 14px; }
+.desfazer { border: 0; padding: 0 0 0 8px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 700px) { .busca-linha.tres { grid-template-columns: 1fr; } }

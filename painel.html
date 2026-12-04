@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=10">
-<link rel="stylesheet" href="conta.css?v=5">
+<link rel="stylesheet" href="conta.css?v=6">
 </head>
 <body class="pagina-conta">
 
@@ -99,7 +99,27 @@
           <p class="calculo-resposta" id="cl-resposta">Digite o valor para ver quanto dá para usar.</p>
         </form>
       </div>
-      <p class="como-usar">Para dar baixa, lance no pedido do Bling uma parcela com a forma de pagamento <strong>CASHBACK</strong> no valor usado. O saldo daqui e do site do cliente atualiza sozinho de hora em hora, ou na hora pelo botão abaixo.</p>
+      <p class="como-usar">Há dois jeitos de dar baixa. <strong>Pelo Bling:</strong> lance no pedido uma parcela com a forma de pagamento CASHBACK; o saldo atualiza sozinho. <strong>Por aqui:</strong> use o formulário abaixo quando a venda não tiver essa parcela no Bling. Nunca os dois na mesma compra, senão desconta duas vezes.</p>
+
+      <form class="busca-painel" id="form-baixa" novalidate>
+        <label for="bx-valor">Dar baixa por aqui: valor usado (R$)</label>
+        <div class="busca-linha tres">
+          <input id="bx-valor" type="text" inputmode="decimal" placeholder="0,00">
+          <input id="bx-motivo" type="text" maxlength="200" placeholder="Observação (opcional). Ex.: pedido 5060">
+          <button class="btn escuro" type="submit">Dar baixa</button>
+        </div>
+        <p class="erro" id="bx-erro" role="alert" hidden></p>
+        <div class="confirma" id="bx-confirma" hidden>
+          <p id="bx-pergunta"></p>
+          <button class="btn escuro" type="button" id="bx-sim">Confirmar baixa</button>
+          <button class="btn contorno" type="button" id="bx-nao">Cancelar</button>
+        </div>
+      </form>
+
+      <div id="fc-baixas-bloco" hidden>
+        <h2>Baixas feitas pelo painel</h2>
+        <ul class="compras" id="fc-baixas"></ul>
+      </div>
 
       <h2>Cashback por compra</h2>
       <div class="tabela-rolagem">
@@ -124,6 +144,6 @@
 <div class="recado" id="recado" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="painel.js?v=1"></script>
+<script src="painel.js?v=2"></script>
 </body>
 </html>
