@@ -377,3 +377,22 @@ dialog::backdrop { background: rgba(0, 33, 24, .6); }
 .palco-conta:empty { display: none; }
 @media (max-width: 860px) { .palco { aspect-ratio: 4 / 5; } }
 @media (prefers-reduced-motion: reduce) { .palco > img { transition: none; } }
+
+/* Janela do produto: características e guia de medidas */
+.mais-info { border-top: 1px solid var(--linha); }
+.mais-info + .mais-info { margin-top: -16px; }
+.mais-info:last-child { border-bottom: 1px solid var(--linha); }
+.mais-info summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; cursor: pointer; list-style: none; font: 500 12px/1 var(--texto); letter-spacing: .1em; text-transform: uppercase; }
+.mais-info summary::-webkit-details-marker { display: none; }
+.mais-info summary::after { content: "+"; font: 400 20px/1 var(--titulo); }
+.mais-info[open] summary::after { content: "–"; }
+.mais-info dl { display: grid; padding-bottom: 14px; font-size: 13px; }
+.mais-info dl > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--linha); }
+.mais-info dt { color: var(--texto-2); }
+.mais-info dd { margin: 0; }
+.mais-info dl.medidas dd { white-space: nowrap; }
+.mais-info dl.medidas > div { min-width: 0; }
+.mais-info dl.medidas { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mais-info dl.medidas > div { grid-template-columns: 1fr; gap: 2px; padding: 8px; border: 1px solid var(--linha); text-align: center; }
+.mais-info dl.medidas dt { font-weight: 500; color: var(--verde); }
+.mais-info .nota { padding-bottom: 14px; }

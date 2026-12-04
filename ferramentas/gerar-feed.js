@@ -48,7 +48,7 @@ produtos.forEach(function (p) {
   p.cores.forEach(function (c, i) {
     var tams = comTamanho && c.tam && c.tam.length ? c.tam : [''];
     var link = SITE + '?produto=' + encodeURIComponent(p.id) + (i ? '&cor=' + i : '');
-    var extras = (p.extras || []).slice(0, 10).map(foto);
+    var extras = (c.extras || p.extras || []).slice(0, 10).map(foto);
     tams.forEach(function (t) {
       var campos = [
         ['g:id', [p.id, slug(c.cor), t ? slug(t) : ''].filter(Boolean).join('-')],

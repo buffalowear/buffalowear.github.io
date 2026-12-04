@@ -48,7 +48,7 @@
 
   // ---- Cartão de produto ----
   function cartao(p) {
-    var segunda = p.extras[0] || (p.cores[1] && p.cores[1].img);
+    var segunda = (p.cores[0].extras || p.extras)[0] || (p.cores[1] && p.cores[1].img);
     var n = p.cores.length;
     var cores = n > 1 ? n + ' cores' : esc(p.cores[0].cor);
     var meta = p.preco ? '<strong>' + dinheiro(p.preco) + '</strong> · ' + cores : cores;
@@ -118,6 +118,14 @@
     $('#j-preco').textContent = p.preco ? dinheiro(p.preco) : '';
     $('#j-parcela').textContent = parcelas(p);
     $('#j-desc').textContent = p.desc;
+    // Características e guia de medidas (quando o produto tem), abaixo dos botões.
+    $('#j-carac').hidden = !(p.carac && p.carac.length);
+    $('#j-carac').open = false;
+    $('#j-carac-lista').innerHTML = (p.carac || []).map(function (l) { return '<div><dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('');
+    $('#j-medidas').hidden = !(p.medidas && p.medidas.length);
+    $('#j-medidas').open = false;
+    $('#j-medidas-lista').innerHTML = (p.medidas || []).map(function (l) { return '<div><dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('');
+    $('#j-medidas-de').textContent = p.marca ? 'Guia de medidas da ' + p.marca + '.' : '';
     $('#j-cores').innerHTML = p.cores.map(function (c, i) {
       return '<button type="button" role="radio" aria-checked="false" data-cor="' + i + '" title="' + esc(c.cor) + '" aria-label="' + esc(c.cor) + '">' +
         '<img src="' + foto(c.img) + '" alt="" width="48" height="64" loading="lazy"></button>';
@@ -207,7 +215,7 @@
     atual.cor = i;
     $('#j-cor').textContent = c.cor;
     $$('#j-cores button').forEach(function (b, k) { b.setAttribute('aria-checked', String(k === i)); });
-    var fotos = [c.img].concat(p.extras);
+    var fotos = [c.img].concat(c.extras || p.extras);   // a cor pode ter as suas próprias fotos
     atual.fotos = fotos;
     $('#j-fotos').innerHTML = fotos.length > 1 ? fotos.map(function (f, k) {
       return '<button type="button" data-foto="' + f + '" aria-label="Foto ' + (k + 1) + '"><img src="' + foto(f) + '" alt="" width="60" height="80" loading="lazy"></button>';

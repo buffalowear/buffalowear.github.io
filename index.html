@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=14">
+<link rel="stylesheet" href="estilo.css?v=16">
 </head>
 <body>
 
@@ -300,6 +300,15 @@
         <button class="btn contorno" id="j-sacola" type="button">Colocar na sacola</button>
       </div>
       <p class="nota">Não serviu? Sem problema, a gente troca. A disponibilidade é confirmada no atendimento.</p>
+      <details class="mais-info" id="j-carac" hidden>
+        <summary>Características</summary>
+        <dl id="j-carac-lista"></dl>
+      </details>
+      <details class="mais-info" id="j-medidas" hidden>
+        <summary>Guia de medidas</summary>
+        <dl class="medidas" id="j-medidas-lista"></dl>
+        <p class="nota" id="j-medidas-de"></p>
+      </details>
     </div>
   </div>
 </dialog>
@@ -322,8 +331,8 @@
 
 <div class="recado" id="recado" role="status" aria-live="polite"></div>
 
-<script src="produtos.js?v=12"></script>
+<script src="produtos.js?v=13"></script>
 <script src="avaliacoes.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

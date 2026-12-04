@@ -1099,7 +1099,71 @@ window.CATALOGO = [
   "nome": "Tênis Jake",
   "marca": "Democrata",
   "cat": "calcados",
-  "desc": "Em couro, confortável, estiloso e moderno, para qualquer ocasião.",
+  "desc": "O Tênis de Couro Denim Jake é um produto robusto e moderno, se destacando pelo solado com caixa alta que possui grande durabilidade. Ele possui fechamento em cadarço de amarrar, palmilha macia, bico arredondado, cabedal com recortes no couro e detalhe com o logo da marca na lateral e língua. A língua e o colarinho são acolchoados, e a sola é feita de micro expandido blaqueada, ajudando assim a aumentar sua durabilidade.",
+  "carac": [
+   [
+    "Material",
+    "Couro"
+   ],
+   [
+    "Solado",
+    "Micro expandido"
+   ],
+   [
+    "Fechamento",
+    "Cadarço de amarrar"
+   ],
+   [
+    "Palmilha",
+    "Macia"
+   ],
+   [
+    "Coleção",
+    "Denim"
+   ],
+   [
+    "Ocasião",
+    "Festas, trabalho, passeio e happy hour"
+   ],
+   [
+    "Origem",
+    "Brasil"
+   ]
+  ],
+  "medidas": [
+   [
+    "37",
+    "26 cm"
+   ],
+   [
+    "38",
+    "26,5 cm"
+   ],
+   [
+    "39",
+    "27,5 cm"
+   ],
+   [
+    "40",
+    "28 cm"
+   ],
+   [
+    "41",
+    "28,5 cm"
+   ],
+   [
+    "42",
+    "29,5 cm"
+   ],
+   [
+    "43",
+    "30 cm"
+   ],
+   [
+    "44",
+    "30,5 cm"
+   ]
+  ],
   "cores": [
    {
     "cor": "Preto",
@@ -1110,26 +1174,52 @@ window.CATALOGO = [
      "40",
      "41",
      "42",
-     "43"
+     "43",
+     "44"
+    ],
+    "extras": [
+     "tenis-jake-1-x1",
+     "tenis-jake-1-x2",
+     "tenis-jake-1-x3"
     ]
    },
    {
-    "cor": "Caramelo",
+    "cor": "Tan",
     "img": "tenis-jake-2",
     "tam": [
+     "38",
      "39",
      "40",
      "41",
      "42",
      "43"
+    ],
+    "extras": [
+     "tenis-jake-2-x1",
+     "tenis-jake-2-x2",
+     "tenis-jake-2-x3"
+    ]
+   },
+   {
+    "cor": "Creme",
+    "img": "tenis-jake-3",
+    "tam": [
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43",
+     "44"
+    ],
+    "extras": [
+     "tenis-jake-3-x1",
+     "tenis-jake-3-x2",
+     "tenis-jake-3-x3"
     ]
    }
   ],
-  "extras": [
-   "tenis-jake-x1",
-   "tenis-jake-x2",
-   "tenis-jake-x3"
-  ],
+  "extras": [],
   "novo": true,
   "preco": 298,
   "ativo": true
