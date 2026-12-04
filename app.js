@@ -138,16 +138,77 @@
   janela.addEventListener('close', function () { marcarLink(null); });
   function mostrarFoto(nome, alt) {
     var img = $('#j-foto');
+    zoom(false);
     img.src = foto(nome, true);
     img.alt = alt;
-    $$('#j-fotos button').forEach(function (b) { b.setAttribute('aria-current', String(b.dataset.foto === nome)); });
+    $$('#j-fotos button').forEach(function (b) {
+      var esta = b.dataset.foto === nome;
+      b.setAttribute('aria-current', String(esta));
+      if (esta && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    var fotos = atual.fotos || [nome];
+    atual.foto = Math.max(0, fotos.indexOf(nome));
+    $$('#j-palco .palco-seta').forEach(function (b) { b.hidden = fotos.length < 2; });
+    $('#j-conta').textContent = fotos.length > 1 ? (atual.foto + 1) + ' / ' + fotos.length : '';
   }
+  // Setas da foto: passa para a próxima ou a anterior, dando a volta no fim.
+  function passarFoto(passo) {
+    var fotos = atual && atual.fotos;
+    if (!fotos || fotos.length < 2) return;
+    var k = (atual.foto + passo + fotos.length) % fotos.length;
+    mostrarFoto(fotos[k], nomeCompleto(atual.p) + ', foto ' + (k + 1));
+  }
+  // Lupa: amplia a foto; mexer o mouse (ou arrastar o dedo) leva o zoom para onde o cliente quer ver.
+  var palco = $('#j-palco');
+  function zoom(liga, x, y) {
+    palco.classList.toggle('ampliado', liga);
+    $('#j-lupa').setAttribute('aria-pressed', String(liga));
+    $('#j-lupa').setAttribute('aria-label', liga ? 'Voltar a foto ao tamanho normal' : 'Ampliar a foto');
+    if (liga) mirar(x, y);
+  }
+  function mirar(x, y) {
+    var r = palco.getBoundingClientRect();
+    var px = x == null ? 50 : Math.min(100, Math.max(0, (x - r.left) / r.width * 100));
+    var py = y == null ? 50 : Math.min(100, Math.max(0, (y - r.top) / r.height * 100));
+    $('#j-foto').style.transformOrigin = px + '% ' + py + '%';
+  }
+  var toque = null;   // onde o dedo encostou, para saber se foi toque, arrasto ou passada para o lado
+  palco.addEventListener('click', function (e) {
+    var seta = e.target.closest('[data-foto-passo]');
+    if (seta) { passarFoto(Number(seta.dataset.fotoPasso)); return; }
+    if (toque && toque.arrastou) { toque = null; return; }
+    var ligado = palco.classList.contains('ampliado');
+    if (e.target.closest('#j-lupa')) { zoom(!ligado); return; }
+    zoom(!ligado, e.clientX, e.clientY);
+  });
+  palco.addEventListener('mousemove', function (e) { if (palco.classList.contains('ampliado')) mirar(e.clientX, e.clientY); });
+  palco.addEventListener('touchstart', function (e) {
+    var t = e.touches[0];
+    toque = { x: t.clientX, y: t.clientY, arrastou: false };
+  }, { passive: true });
+  palco.addEventListener('touchmove', function (e) {
+    if (!toque) return;
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - toque.x) > 8 || Math.abs(t.clientY - toque.y) > 8) toque.arrastou = true;
+    if (palco.classList.contains('ampliado')) { e.preventDefault(); mirar(t.clientX, t.clientY); }
+  }, { passive: false });
+  palco.addEventListener('touchend', function (e) {
+    if (!toque || palco.classList.contains('ampliado')) return;
+    var t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) passarFoto(dx < 0 ? 1 : -1);
+  });
+  janela.addEventListener('keydown', function (e) {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight') { passarFoto(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { passarFoto(-1); e.preventDefault(); }
+  });
   function escolherCor(i) {
     var p = atual.p, c = p.cores[i];
     atual.cor = i;
     $('#j-cor').textContent = c.cor;
     $$('#j-cores button').forEach(function (b, k) { b.setAttribute('aria-checked', String(k === i)); });
     var fotos = [c.img].concat(p.extras);
+    atual.fotos = fotos;
     $('#j-fotos').innerHTML = fotos.length > 1 ? fotos.map(function (f, k) {
       return '<button type="button" data-foto="' + f + '" aria-label="Foto ' + (k + 1) + '"><img src="' + foto(f) + '" alt="" width="60" height="80" loading="lazy"></button>';
     }).join('') : '';

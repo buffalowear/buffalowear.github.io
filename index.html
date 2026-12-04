@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=13">
+<link rel="stylesheet" href="estilo.css?v=14">
 </head>
 <body>
 
@@ -273,7 +273,13 @@
   <button class="fechar" data-fechar aria-label="Fechar">×</button>
   <div class="janela-in">
     <div class="galeria">
-      <img id="j-foto" alt="" width="1200" height="1600">
+      <div class="palco" id="j-palco">
+        <img id="j-foto" alt="" width="1200" height="1600">
+        <button type="button" class="palco-seta anterior" data-foto-passo="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="palco-seta proxima" data-foto-passo="1" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="palco-lupa" id="j-lupa" aria-label="Ampliar a foto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path class="mais" d="M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+        <p class="palco-conta" id="j-conta" aria-live="polite"></p>
+      </div>
       <div class="miniaturas" id="j-fotos"></div>
     </div>
     <div class="ficha">
@@ -318,6 +324,6 @@
 
 <script src="produtos.js?v=12"></script>
 <script src="avaliacoes.js"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

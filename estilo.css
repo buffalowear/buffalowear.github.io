@@ -357,3 +357,23 @@ dialog::backdrop { background: rgba(0, 33, 24, .6); }
   .menu a { padding: 16px 0; border-bottom: 1px solid var(--linha); font-size: 12px; letter-spacing: .14em; }
 }
 @media (max-width: 860px) { .menu a { font-size: 12px; letter-spacing: .14em; } }
+
+/* Foto do produto: setas para passar e lupa para ampliar */
+.palco { position: relative; overflow: hidden; aspect-ratio: 3 / 4; cursor: zoom-in; touch-action: pan-y; }
+.palco > img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.palco.ampliado { cursor: zoom-out; touch-action: none; }
+.palco.ampliado > img { transform: scale(2.4); }
+.palco-seta, .palco-lupa { position: absolute; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; background: var(--branco); color: var(--verde); border: 1px solid var(--linha); cursor: pointer; }
+.palco-seta { top: 50%; transform: translateY(-50%); }
+.palco-seta.anterior { left: 10px; }
+.palco-seta.proxima { right: 10px; }
+.palco-seta[hidden] { display: none; }
+.palco-lupa { right: 10px; bottom: 10px; }
+.palco-seta:hover, .palco-lupa:hover, .palco-lupa[aria-pressed="true"] { background: var(--verde); color: var(--creme); border-color: var(--verde); }
+.palco-seta svg, .palco-lupa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; }
+.palco-lupa[aria-pressed="true"] .mais { d: path("M7.5 10.5h6"); }
+.palco.ampliado .palco-seta { display: none; }
+.palco-conta { position: absolute; left: 10px; bottom: 10px; padding: 6px 10px; background: var(--branco); border: 1px solid var(--linha); font: 500 11px/1 var(--texto); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.palco-conta:empty { display: none; }
+@media (max-width: 860px) { .palco { aspect-ratio: 4 / 5; } }
+@media (prefers-reduced-motion: reduce) { .palco > img { transition: none; } }
