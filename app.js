@@ -42,7 +42,7 @@
     if (!p.preco) return '';
     var dez = p.cat === 'calcados' || p.cat === 'relogios';
     var n = dez ? 10 : (p.preco <= 100 ? 3 : 6);
-    var valor = Math.floor(p.preco / n * 100) / 100;
+    var valor = Math.floor(Math.round(p.preco * 100) / n) / 100;   // conta em centavos, para 398 em 10x dar 39,80 e não 39,79
     return 'ou ' + n + 'x de ' + dinheiro(valor) + (dez ? ' sem juros' : '');
   };
 
