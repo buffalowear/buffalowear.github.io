@@ -1234,5 +1234,281 @@ window.CATALOGO = [
   "novo": false,
   "preco": 79.9,
   "ativo": true
+ },
+ {
+  "id": "relogio-chrono-blue-silver",
+  "nome": "Relógio Chrono Blue Silver 42 mm",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Chrono Blue Silver da Saint Germain, caixa de 42 mm, fundo azul e pulseira prata.",
+  "cores": [
+   {
+    "cor": "Prata · fundo azul",
+    "img": "relogio-chrono-blue-silver-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-chrono-blue-silver-x1",
+   "relogio-chrono-blue-silver-x2",
+   "relogio-chrono-blue-silver-x3",
+   "relogio-chrono-blue-silver-x4",
+   "relogio-chrono-blue-silver-x5"
+  ],
+  "novo": false,
+  "preco": 398,
+  "ativo": true
+ },
+ {
+  "id": "relogio-chrono-full-black",
+  "nome": "Relógio Chrono Full Black 42 mm",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Chrono Full Black da Saint Germain, caixa de 42 mm, todo preto.",
+  "cores": [
+   {
+    "cor": "Preto",
+    "img": "relogio-chrono-full-black-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-chrono-full-black-x1",
+   "relogio-chrono-full-black-x2",
+   "relogio-chrono-full-black-x3",
+   "relogio-chrono-full-black-x4"
+  ],
+  "novo": false,
+  "preco": 398,
+  "ativo": true
+ },
+ {
+  "id": "relogio-chrono-platine-verde",
+  "nome": "Relógio Chrono Platine",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Chrono Platine da Saint Germain, fundo verde e pulseira prata.",
+  "cores": [
+   {
+    "cor": "Prata · fundo verde",
+    "img": "relogio-chrono-platine-verde-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-chrono-platine-verde-x1"
+  ],
+  "novo": false,
+  "preco": 398,
+  "ativo": true
+ },
+ {
+  "id": "relogio-chrono-tech-preto",
+  "nome": "Relógio Chrono Tech",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Chrono Tech da Saint Germain, todo preto.",
+  "cores": [
+   {
+    "cor": "Preto",
+    "img": "relogio-chrono-tech-preto-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-chrono-tech-preto-x1"
+  ],
+  "novo": false,
+  "preco": 349,
+  "ativo": true
+ },
+ {
+  "id": "relogio-anchor-chrono-azul",
+  "nome": "Relógio Anchor Chrono",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Anchor Chrono da Saint Germain, fundo azul e pulseira emborrachada azul.",
+  "cores": [
+   {
+    "cor": "Azul · pulseira emborrachada",
+    "img": "relogio-anchor-chrono-azul-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-anchor-chrono-azul-x1"
+  ],
+  "novo": false,
+  "preco": 349,
+  "ativo": true
+ },
+ {
+  "id": "relogio-anchor-chrono-prata",
+  "nome": "Relógio Anchor Chrono",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Anchor Chrono da Saint Germain, fundo preto e pulseira prata.",
+  "cores": [
+   {
+    "cor": "Prata · fundo preto",
+    "img": "relogio-anchor-chrono-prata-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-anchor-chrono-prata-x1"
+  ],
+  "novo": false,
+  "preco": 349,
+  "ativo": true
+ },
+ {
+  "id": "relogio-anchor-borracha-preta",
+  "nome": "Relógio Anchor",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Anchor da Saint Germain, caixa prata, fundo preto e pulseira emborrachada preta.",
+  "cores": [
+   {
+    "cor": "Preto · pulseira emborrachada",
+    "img": "relogio-anchor-borracha-preta-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-anchor-borracha-preta-x1"
+  ],
+  "novo": false,
+  "preco": 298,
+  "ativo": true
+ },
+ {
+  "id": "relogio-anchor-prata-azul",
+  "nome": "Relógio Anchor",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Anchor da Saint Germain, fundo azul e pulseira prata.",
+  "cores": [
+   {
+    "cor": "Prata · fundo azul",
+    "img": "relogio-anchor-prata-azul-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-anchor-prata-azul-x1"
+  ],
+  "novo": false,
+  "preco": 298,
+  "ativo": true
+ },
+ {
+  "id": "relogio-belmont-date",
+  "nome": "Relógio Belmont Date",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Belmont Date da Saint Germain, fundo preto, pulseira prata e data no mostrador.",
+  "cores": [
+   {
+    "cor": "Preto · pulseira prata",
+    "img": "relogio-belmont-date-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-belmont-date-x1",
+   "relogio-belmont-date-x2"
+  ],
+  "novo": false,
+  "preco": 298,
+  "ativo": true
+ },
+ {
+  "id": "relogio-empire-prata-azul",
+  "nome": "Relógio Empire",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Empire da Saint Germain, fundo azul e pulseira prata.",
+  "cores": [
+   {
+    "cor": "Prata · fundo azul",
+    "img": "relogio-empire-prata-azul-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-empire-prata-azul-x1"
+  ],
+  "novo": false,
+  "preco": 298,
+  "ativo": true
+ },
+ {
+  "id": "relogio-full-black-calendario",
+  "nome": "Relógio Full Black Calendário",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Full Black Calendário da Saint Germain, todo preto, com data no mostrador.",
+  "cores": [
+   {
+    "cor": "Preto",
+    "img": "relogio-full-black-calendario-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-full-black-calendario-x1",
+   "relogio-full-black-calendario-x2",
+   "relogio-full-black-calendario-x3"
+  ],
+  "novo": false,
+  "preco": 298,
+  "ativo": true
+ },
+ {
+  "id": "relogio-classico-couro-preto",
+  "nome": "Relógio Clássico",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Clássico da Saint Germain, caixa prata, fundo preto e pulseira de couro preta.",
+  "cores": [
+   {
+    "cor": "Couro preto · caixa prata",
+    "img": "relogio-classico-couro-preto-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-classico-couro-preto-x1",
+   "relogio-classico-couro-preto-x2",
+   "relogio-classico-couro-preto-x3",
+   "relogio-classico-couro-preto-x4"
+  ],
+  "novo": false,
+  "preco": 259,
+  "ativo": true
+ },
+ {
+  "id": "relogio-bronx-silver",
+  "nome": "Relógio Bronx Silver 40 mm",
+  "marca": "Saint Germain",
+  "cat": "relogios",
+  "desc": "Bronx Silver da Saint Germain, caixa de 40 mm, fundo branco e pulseira marrom.",
+  "cores": [
+   {
+    "cor": "Prata · fundo branco",
+    "img": "relogio-bronx-silver-1",
+    "tam": []
+   }
+  ],
+  "extras": [
+   "relogio-bronx-silver-x1",
+   "relogio-bronx-silver-x2",
+   "relogio-bronx-silver-x3",
+   "relogio-bronx-silver-x4"
+  ],
+  "novo": false,
+  "preco": 259,
+  "ativo": true
  }
 ];

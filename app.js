@@ -12,6 +12,7 @@
       { id: 'camisetas', nome: 'Camisetas', capa: 'camiseta-beller-2' },
       { id: 'bermudas', nome: 'Bermudas e shorts', capa: 'bermuda-classic-1' },
       { id: 'calcados', nome: 'Calçados', capa: 'tenis-jake-2' },
+      { id: 'relogios', nome: 'Relógios', capa: 'relogio-chrono-blue-silver-1' },
       { id: 'acessorios', nome: 'Gravatas', capa: 'gravata-lisa-4' },
       { id: 'jaquetas', nome: 'Jaquetas', capa: 'jaqueta-rock-soda-1', foraDaVitrine: true }
     ],
@@ -38,7 +39,7 @@
   var dinheiro = function (v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   // Parcelamento do Manual da Marca: calçado em 10x sem juros; roupa até R$ 100 em 3x; acima disso em 6x.
   var parcelas = function (p) {
-    if (!p.preco) return '';
+    if (!p.preco || p.cat === 'relogios') return '';   // relógio ainda não tem regra de parcelamento definida
     var n = p.cat === 'calcados' ? 10 : (p.preco <= 100 ? 3 : 6);
     var valor = Math.floor(p.preco / n * 100) / 100;
     return 'ou ' + n + 'x de ' + dinheiro(valor) + (p.cat === 'calcados' ? ' sem juros' : '');
@@ -124,16 +125,6 @@
     if (!janela.open) janela.showModal();
     janela.scrollTop = 0;
   }
-
-  // Cada produto tem link próprio: usebuffalo.com.br/?produto=ID&cor=N (usado pelo Google e pela Meta)
-  function marcarLink(id, cor) {
-    if (!window.history || !history.replaceState) return;
-    var u = new URL(location.href);
-    if (id) { u.searchParams.set('produto', id); } else { u.searchParams.delete('produto'); }
-    if (id && cor) { u.searchParams.set('cor', cor); } else { u.searchParams.delete('cor'); }
-    history.replaceState(null, '', u.pathname + u.search + u.hash);
-  }
-  janela.addEventListener('close', function () { marcarLink(null); });
   function mostrarFoto(nome, alt) {
     var img = $('#j-foto');
     img.src = foto(nome, true);
@@ -150,7 +141,6 @@
       return '<button type="button" data-foto="' + f + '" aria-label="Foto ' + (k + 1) + '"><img src="' + foto(f) + '" alt="" width="60" height="80" loading="lazy"></button>';
     }).join('') : '';
     mostrarFoto(c.img, nomeCompleto(p) + ', ' + c.cor);
-    marcarLink(p.id, i);
     var tams = c.tam || [];
     atual.tam = tams.length === 1 ? tams[0] : '';
     $('#j-bloco-tam').hidden = tams.length === 0;
@@ -166,7 +156,7 @@
     var p = atual.p;
     $('#j-tam-escolhido').textContent = atual.tam;
     $('#j-zap').href = zap('Olá! Vi no site da Buffalo Wear e quero comprar:\n\n• ' + descreve(p, atual.cor, atual.tam) +
-      (p.preco ? ' · ' + dinheiro(p.preco) : '') + '\n\n' + (atual.tam ? 'Pode separar pra mim?' : 'Pode me ajudar com o tamanho?'));
+      (p.preco ? ' · ' + dinheiro(p.preco) : '') + '\n\n' + (atual.tam || !(atual.p.cores[atual.cor].tam || []).length ? 'Pode separar pra mim?' : 'Pode me ajudar com o tamanho?'));
   }
   function faltaTamanho() {
     var tams = atual.p.cores[atual.cor].tam || [];
@@ -297,16 +287,6 @@
   montarVitrines();
   desenharCatalogo();
   desenharSacola();
-
-  // Abriu um link de produto (?produto=ID&cor=N): mostra o produto já aberto
-  (function () {
-    var q = new URLSearchParams(location.search);
-    var id = q.get('produto');
-    if (!id || !porId[id]) { if (id) marcarLink(null); return; }
-    abrirProduto(id);
-    var cor = Number(q.get('cor'));
-    if (cor > 0 && porId[id].cores[cor]) escolherCor(cor);
-  })();
 })();
 
 /* Banner rotativo: troca sozinho, para quando o cliente passa o mouse, foca ou prefere menos movimento.

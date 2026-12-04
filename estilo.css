@@ -89,7 +89,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .contagem { font-size: 13px; color: var(--texto-2); }
 
 /* Categorias */
-.categorias { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+.categorias { display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(8px, 1.2vw, 18px); }
 .cat { display: block; text-decoration: none; }
 .cat-foto { display: block; aspect-ratio: 3 / 4; background: var(--fundo-foto); overflow: hidden; }
 .cat-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
@@ -245,7 +245,7 @@ dialog::backdrop { background: rgba(0, 33, 24, .6); }
 @media (max-width: 1100px) {
   .grade { grid-template-columns: repeat(3, 1fr); }
   .grade.duas { grid-template-columns: repeat(2, 1fr); }
-  .categorias { grid-template-columns: repeat(3, 1fr); }
+  .categorias { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* Celular */
@@ -344,3 +344,16 @@ dialog::backdrop { background: rgba(0, 33, 24, .6); }
 .quadro-fotos.passadas .passo.parado { transition: none; }
 .passo-nome { position: absolute; z-index: 1; right: 0; top: 0; padding: 12px 16px; background: var(--verde); color: var(--creme); font: 500 11px/1 var(--texto); letter-spacing: .16em; text-transform: uppercase; }
 @media (max-width: 860px) { .quadro-fotos.passadas .passo { object-position: 70% 80%; } }
+
+/* Menu do topo com mais categorias: letras um pouco menores no computador e, em telas médias, vira o menu de três traços. */
+.menu { gap: clamp(10px, 1.4vw, 26px); }
+.menu a { font-size: 11px; letter-spacing: .1em; }
+@media (min-width: 861px) and (max-width: 1300px) {
+  .so-mobile { display: grid; }
+  .topo-in { grid-template-columns: 44px 1fr auto; gap: 8px; }
+  .marca { justify-self: center; }
+  .menu { position: absolute; left: 0; right: 0; top: 100%; display: none; flex-direction: column; gap: 0; padding: 6px var(--lado) 18px; background: var(--branco); border-bottom: 1px solid var(--linha); }
+  .menu.aberto { display: flex; }
+  .menu a { padding: 16px 0; border-bottom: 1px solid var(--linha); font-size: 12px; letter-spacing: .14em; }
+}
+@media (max-width: 860px) { .menu a { font-size: 12px; letter-spacing: .14em; } }
