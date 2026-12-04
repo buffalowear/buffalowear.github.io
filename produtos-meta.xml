@@ -1951,7 +1951,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-chrono-full-black-preto</g:id>
@@ -1972,7 +1973,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-chrono-platine-verde-prata-fundo-verde</g:id>
@@ -1990,7 +1992,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-chrono-tech-preto-preto</g:id>
@@ -2008,7 +2011,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-anchor-chrono-azul-azul-pulseira-emborrachada</g:id>
@@ -2026,7 +2030,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-anchor-chrono-prata-prata-fundo-preto</g:id>
@@ -2044,7 +2049,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-anchor-borracha-preta-preto-pulseira-emborrachada</g:id>
@@ -2062,7 +2068,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-anchor-prata-azul-prata-fundo-azul</g:id>
@@ -2080,7 +2087,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-belmont-date-preto-pulseira-prata</g:id>
@@ -2099,7 +2107,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-empire-prata-azul-prata-fundo-azul</g:id>
@@ -2117,7 +2126,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-full-black-calendario-preto</g:id>
@@ -2137,7 +2147,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-classico-couro-preto-couro-preto-caixa-prata</g:id>
@@ -2158,7 +2169,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
     <item>
       <g:id>relogio-bronx-silver-prata-fundo-branco</g:id>
@@ -2179,7 +2191,8 @@
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>relogios</g:product_type>
+      <g:product_type>Relógios</g:product_type>
+      <g:google_product_category>201</g:google_product_category>
     </item>
   </channel>
 </rss>
