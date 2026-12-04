@@ -1225,6 +1225,236 @@ window.CATALOGO = [
   "ativo": true
  },
  {
+  "id": "sapato-dune",
+  "nome": "Sapato Dune Hi-Soft 32",
+  "marca": "Democrata",
+  "cat": "calcados",
+  "desc": "Com design clássico e conforto elevado, o Sapato Dune é ideal para quem busca sofisticação no dia a dia. Confeccionado em couro, entrega durabilidade e estilo em cada detalhe. O solado em micro expandido garante leveza ao caminhar, enquanto a tecnologia Hi-Soft 32 proporciona uma palmilha de alta maciez, que se adapta aos pés e oferece bem-estar prolongado. O fechamento em cadarço completa o modelo com ajuste firme e seguro.",
+  "carac": [
+   [
+    "Material",
+    "Couro legítimo"
+   ],
+   [
+    "Solado",
+    "Micro expandido"
+   ],
+   [
+    "Tecnologia",
+    "Hi-Soft 32"
+   ],
+   [
+    "Fechamento",
+    "Cadarço de amarrar"
+   ],
+   [
+    "Modelo",
+    "Derby"
+   ],
+   [
+    "Coleção",
+    "Metropolitan"
+   ],
+   [
+    "Ocasião",
+    "Festas, trabalho, passeio e happy hour"
+   ],
+   [
+    "Origem",
+    "Brasil"
+   ]
+  ],
+  "medidas": [
+   [
+    "37",
+    "27,0 cm"
+   ],
+   [
+    "38",
+    "27,5 cm"
+   ],
+   [
+    "39",
+    "28,5 cm"
+   ],
+   [
+    "40",
+    "29,0 cm"
+   ],
+   [
+    "41",
+    "29,5 cm"
+   ],
+   [
+    "42",
+    "30,5 cm"
+   ],
+   [
+    "43",
+    "31,0 cm"
+   ],
+   [
+    "44",
+    "31,5 cm"
+   ]
+  ],
+  "cores": [
+   {
+    "cor": "Preto",
+    "img": "sapato-dune-1",
+    "tam": [
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43"
+    ],
+    "extras": [
+     "sapato-dune-1-x1",
+     "sapato-dune-1-x2",
+     "sapato-dune-1-x3"
+    ]
+   },
+   {
+    "cor": "Tan",
+    "img": "sapato-dune-2",
+    "tam": [
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43"
+    ],
+    "extras": [
+     "sapato-dune-2-x1",
+     "sapato-dune-2-x2",
+     "sapato-dune-2-x3"
+    ]
+   }
+  ],
+  "extras": [],
+  "novo": true,
+  "preco": 329,
+  "ativo": true
+ },
+ {
+  "id": "sapato-noah",
+  "nome": "Sapato Social Metropolitan Noah",
+  "marca": "Democrata",
+  "cat": "calcados",
+  "desc": "O Sapato Democrata Metropolitan Noah, confeccionado em couro com acabamento polido e costuras finas, conferindo resistência, durabilidade e uma estética elegante e refinada, foi feito para o homem que busca a máxima sofisticação e conforto nos seus momentos formais e de trabalho. O fechamento com cadarço possui sistema de amarração clássico por cadarços de algodão encerado, permitindo um ajuste personalizado e firme, ideal para se adaptar perfeitamente ao peito do pé. O forro interno e a palmilha anatômica em PU são revestidos em material macio. Isso proporciona um toque suave na pele, evita fricções incômodas e melhora notavelmente o bem-estar dos pés durante todo o dia. Desenvolvido com solado tecnológico de microexpandido, que oferece extrema leveza, flexibilidade e amortecimento ao caminhar.",
+  "carac": [
+   [
+    "Material",
+    "Couro legítimo"
+   ],
+   [
+    "Forro e palmilha",
+    "Palmilha anatômica em PU, revestida em material macio"
+   ],
+   [
+    "Solado",
+    "Microexpandido, leve e antiderrapante"
+   ],
+   [
+    "Fechamento",
+    "Cadarço de amarrar"
+   ],
+   [
+    "Modelo",
+    "Oxford, cano baixo"
+   ],
+   [
+    "Coleção",
+    "Metropolitan"
+   ],
+   [
+    "Ocasião",
+    "Festas, trabalho, passeio e happy hour"
+   ],
+   [
+    "Origem",
+    "Brasil"
+   ]
+  ],
+  "medidas": [
+   [
+    "37",
+    "26,5 cm"
+   ],
+   [
+    "38",
+    "27 cm"
+   ],
+   [
+    "39",
+    "28 cm"
+   ],
+   [
+    "40",
+    "28,5 cm"
+   ],
+   [
+    "41",
+    "29 cm"
+   ],
+   [
+    "42",
+    "30 cm"
+   ],
+   [
+    "43",
+    "30,5 cm"
+   ],
+   [
+    "44",
+    "31 cm"
+   ]
+  ],
+  "cores": [
+   {
+    "cor": "Preto",
+    "img": "sapato-noah-1",
+    "tam": [
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43"
+    ],
+    "extras": [
+     "sapato-noah-1-x1",
+     "sapato-noah-1-x2",
+     "sapato-noah-1-x3"
+    ]
+   },
+   {
+    "cor": "Tabaco",
+    "img": "sapato-noah-2",
+    "tam": [
+     "38",
+     "39",
+     "40",
+     "41",
+     "42",
+     "43"
+    ],
+    "extras": [
+     "sapato-noah-2-x1",
+     "sapato-noah-2-x2",
+     "sapato-noah-2-x3"
+    ]
+   }
+  ],
+  "extras": [],
+  "novo": true,
+  "preco": 298,
+  "ativo": true
+ },
+ {
   "id": "tenis-city",
   "nome": "Tênis City Couro",
   "marca": "Crato",
@@ -1248,28 +1478,6 @@ window.CATALOGO = [
   ],
   "novo": true,
   "preco": 279,
-  "ativo": true
- },
- {
-  "id": "sapato-pisa",
-  "nome": "Sapato Social Pisa Couro",
-  "marca": "Buffalo Wear",
-  "cat": "calcados",
-  "desc": "Em couro, da nossa marca própria, para o trabalho, a missa e o casamento.",
-  "cores": [
-   {
-    "cor": "Caramelo",
-    "img": "sapato-pisa-2",
-    "tam": [
-     "38"
-    ]
-   }
-  ],
-  "extras": [
-   "sapato-pisa-x1"
-  ],
-  "novo": false,
-  "preco": 379,
   "ativo": true
  },
  {

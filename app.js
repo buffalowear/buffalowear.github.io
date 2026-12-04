@@ -16,7 +16,7 @@
       { id: 'acessorios', nome: 'Gravatas', capa: 'gravata-lisa-4' },
       { id: 'jaquetas', nome: 'Jaquetas', capa: 'jaqueta-rock-soda-1', foraDaVitrine: true }
     ],
-    destaqueCalcados: ['tenis-jake', 'tenis-city', 'sapato-pisa', 'chinelo-hooq'],
+    destaqueCalcados: ['tenis-jake', 'tenis-city', 'sapato-dune', 'chinelo-hooq'],
     avaliarNoGoogle: 'https://www.google.com/maps/search/?api=1&query=Buffalo+Wear+Piumhi+MG'
   };
 
