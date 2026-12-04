@@ -22,11 +22,12 @@ var CATEGORIA_GOOGLE = {
   bermudas: '207',                                 // Roupas > Shorts
   calcados: '187',                                 // Calçados
   acessorios: '176',                               // Acessórios > Gravatas
+  relogios: '201',                                 // Joias > Relógios
   jaquetas: '5598'                                 // Roupas > Agasalhos > Casacos e jaquetas
 };
 var TIPO = {
   camisas: 'Camisas', polos: 'Polos', camisetas: 'Camisetas', bermudas: 'Bermudas e shorts',
-  calcados: 'Calçados', acessorios: 'Gravatas', jaquetas: 'Jaquetas'
+  calcados: 'Calçados', relogios: 'Relógios', acessorios: 'Gravatas', jaquetas: 'Jaquetas'
 };
 
 var xml = function (t) {
