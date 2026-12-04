@@ -1774,17 +1774,39 @@
       <g:id>tenis-jake-preto</g:id>
       <g:item_group_id>tenis-jake</g:item_group_id>
       <g:title>Tênis Jake Democrata Preto</g:title>
-      <g:description>Em couro, confortável, estiloso e moderno, para qualquer ocasião.</g:description>
+      <g:description>O Tênis de Couro Denim Jake é um produto robusto e moderno, se destacando pelo solado com caixa alta que possui grande durabilidade. Ele possui fechamento em cadarço de amarrar, palmilha macia, bico arredondado, cabedal com recortes no couro e detalhe com o logo da marca na lateral e língua. A língua e o colarinho são acolchoados, e a sola é feita de micro expandido blaqueada, ajudando assim a aumentar sua durabilidade.</g:description>
       <g:link>https://usebuffalo.com.br/?produto=tenis-jake</g:link>
       <g:image_link>https://usebuffalo.com.br/img/p/tenis-jake-1-g.jpg</g:image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x1-g.jpg</g:additional_image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x2-g.jpg</g:additional_image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x3-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-1-x1-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-1-x2-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-1-x3-g.jpg</g:additional_image_link>
       <g:availability>in stock</g:availability>
       <g:condition>new</g:condition>
       <g:price>298.00 BRL</g:price>
       <g:brand>Democrata</g:brand>
       <g:color>Preto</g:color>
+      <g:size>38, 39, 40, 41, 42, 43, 44</g:size>
+      <g:gender>male</g:gender>
+      <g:age_group>adult</g:age_group>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>Calçados</g:product_type>
+      <g:google_product_category>187</g:google_product_category>
+    </item>
+    <item>
+      <g:id>tenis-jake-tan</g:id>
+      <g:item_group_id>tenis-jake</g:item_group_id>
+      <g:title>Tênis Jake Democrata Tan</g:title>
+      <g:description>O Tênis de Couro Denim Jake é um produto robusto e moderno, se destacando pelo solado com caixa alta que possui grande durabilidade. Ele possui fechamento em cadarço de amarrar, palmilha macia, bico arredondado, cabedal com recortes no couro e detalhe com o logo da marca na lateral e língua. A língua e o colarinho são acolchoados, e a sola é feita de micro expandido blaqueada, ajudando assim a aumentar sua durabilidade.</g:description>
+      <g:link>https://usebuffalo.com.br/?produto=tenis-jake&amp;cor=1</g:link>
+      <g:image_link>https://usebuffalo.com.br/img/p/tenis-jake-2-g.jpg</g:image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-2-x1-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-2-x2-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-2-x3-g.jpg</g:additional_image_link>
+      <g:availability>in stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:price>298.00 BRL</g:price>
+      <g:brand>Democrata</g:brand>
+      <g:color>Tan</g:color>
       <g:size>38, 39, 40, 41, 42, 43</g:size>
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
@@ -1793,21 +1815,21 @@
       <g:google_product_category>187</g:google_product_category>
     </item>
     <item>
-      <g:id>tenis-jake-caramelo</g:id>
+      <g:id>tenis-jake-creme</g:id>
       <g:item_group_id>tenis-jake</g:item_group_id>
-      <g:title>Tênis Jake Democrata Caramelo</g:title>
-      <g:description>Em couro, confortável, estiloso e moderno, para qualquer ocasião.</g:description>
-      <g:link>https://usebuffalo.com.br/?produto=tenis-jake&amp;cor=1</g:link>
-      <g:image_link>https://usebuffalo.com.br/img/p/tenis-jake-2-g.jpg</g:image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x1-g.jpg</g:additional_image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x2-g.jpg</g:additional_image_link>
-      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-x3-g.jpg</g:additional_image_link>
+      <g:title>Tênis Jake Democrata Creme</g:title>
+      <g:description>O Tênis de Couro Denim Jake é um produto robusto e moderno, se destacando pelo solado com caixa alta que possui grande durabilidade. Ele possui fechamento em cadarço de amarrar, palmilha macia, bico arredondado, cabedal com recortes no couro e detalhe com o logo da marca na lateral e língua. A língua e o colarinho são acolchoados, e a sola é feita de micro expandido blaqueada, ajudando assim a aumentar sua durabilidade.</g:description>
+      <g:link>https://usebuffalo.com.br/?produto=tenis-jake&amp;cor=2</g:link>
+      <g:image_link>https://usebuffalo.com.br/img/p/tenis-jake-3-g.jpg</g:image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-3-x1-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-3-x2-g.jpg</g:additional_image_link>
+      <g:additional_image_link>https://usebuffalo.com.br/img/p/tenis-jake-3-x3-g.jpg</g:additional_image_link>
       <g:availability>in stock</g:availability>
       <g:condition>new</g:condition>
       <g:price>298.00 BRL</g:price>
       <g:brand>Democrata</g:brand>
-      <g:color>Caramelo</g:color>
-      <g:size>39, 40, 41, 42, 43</g:size>
+      <g:color>Creme</g:color>
+      <g:size>38, 39, 40, 41, 42, 43, 44</g:size>
       <g:gender>male</g:gender>
       <g:age_group>adult</g:age_group>
       <g:identifier_exists>no</g:identifier_exists>
