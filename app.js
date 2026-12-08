@@ -113,6 +113,7 @@
     var p = porId[id];
     if (!p) return;
     atual = { p: p, cor: 0, tam: '' };
+    if (window.medir) window.medir('produto', { p: p });
     $('#j-marca').textContent = p.marca || 'Buffalo Wear';
     $('#j-nome').textContent = p.nome;
     $('#j-preco').textContent = p.preco ? dinheiro(p.preco) : '';
@@ -329,6 +330,7 @@
   $('#j-sacola').addEventListener('click', function () {
     if (faltaTamanho()) return;
     colocarNaSacola(atual.p.id, atual.cor, atual.tam);
+    if (window.medir) window.medir('sacola', { p: atual.p, cor: atual.cor });
     janela.close();
     recado(atual.p.nome + ' na sacola.');
   });
