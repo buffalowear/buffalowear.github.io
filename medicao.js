@@ -4,9 +4,9 @@
 (function () {
   'use strict';
   var CODIGOS = {
-    ga4: '',        // Google Analytics: começa com G-
-    googleAds: '',  // Google Ads: começa com AW-
-    metaPixel: ''   // Pixel da Meta: só números
+    ga4: 'G-QB875LS3FP',        // Google Analytics: começa com G-
+    googleAds: 'AW-18569551542',  // Google Ads: começa com AW-
+    metaPixel: '2272728993655004'   // Pixel da Meta: só números
   };
   var CHAVE = 'bw-cookies';   // 'sim' ou 'nao', guardado no aparelho do cliente
   var tem = !!(CODIGOS.ga4 || CODIGOS.googleAds || CODIGOS.metaPixel);
