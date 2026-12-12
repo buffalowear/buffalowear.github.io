@@ -172,7 +172,7 @@
 <dialog id="dlg">
   <form class="dlg" method="dialog" id="form-lista">
     <h2 id="dlg-titulo">Participantes</h2>
-    <p>Um participante por linha: <b>número</b> e depois o <b>nome</b>. Quem tem mais de um número aparece em mais de uma linha. A lista fica guardada só neste aparelho, não vai para a internet.</p>
+    <p>Um participante por linha: <b>número</b> e depois o <b>nome</b>. Quem tem mais de um número aparece em mais de uma linha. A lista vem sozinha do sistema da loja e se atualiza a cada minuto. Se a internet cair, vale a última lista recebida.</p>
     <label for="campo-premio">Prêmio (opcional, aparece na abertura)</label>
     <input type="text" id="campo-premio" maxlength="120" autocomplete="off">
     <label for="campo-lista">Números e nomes</label>
@@ -237,6 +237,28 @@
   function tela(id) {
     ['t-inicio', 't-rolando', 't-resultado'].forEach(function (t) { $(t).classList.toggle('ativa', t === id); });
   }
+  // ---------- lista automática (vem do sistema da loja) ----------
+  var API = 'https://whatsapp-production-5708cd4f.up.railway.app/sorteio/lista?tipo=';
+  var buscando = false;
+  function hora(iso) { var d = new Date(iso); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function buscarLista() {
+    if (buscando || rodando) return;
+    var tipo = dados.tipo;
+    buscando = true;
+    fetch(API + tipo, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || !j.itens || j.tipo !== tipo) return;
+        dados[tipo].lista = j.itens.map(function (p) { return p.n + ' - ' + p.nome; }).join('\n');
+        dados[tipo].atualizado = j.atualizado;
+        guardar();
+        if (!rodando && tipo === dados.tipo && $('t-inicio').classList.contains('ativa') && !$('dlg').open) pintarInicio();
+      })
+      .catch(function () {})
+      .then(function () { buscando = false; });
+  }
+  setInterval(buscarLista, 60000);
+
   function pintarInicio() {
     var a = atual(), todos = lerLista(a.lista).itens, livres = disponiveis();
     document.body.classList.toggle('natal', dados.tipo === 'natal');
@@ -248,6 +270,7 @@
     $('conta').textContent = !todos.length ? 'Cadastre os números em "Participantes" para começar.'
       : !livres.length ? 'Todos os ' + todos.length + ' números já foram sorteados.'
       : livres.length + (livres.length === 1 ? ' número concorrendo' : ' números concorrendo');
+    if (todos.length && a.atualizado) $('conta').textContent += ' · lista atualizada às ' + hora(a.atualizado);
     var ul = $('ganhadores'); ul.textContent = '';
     a.ganhadores.forEach(function (g, i) {
       var li = document.createElement('li'), b = document.createElement('b');
@@ -410,7 +433,7 @@
 
   // ---------- botões ----------
   document.querySelectorAll('.tipos button').forEach(function (b) {
-    b.addEventListener('click', function () { dados.tipo = b.dataset.tipo; guardar(); pintarInicio(); });
+    b.addEventListener('click', function () { dados.tipo = b.dataset.tipo; guardar(); pintarInicio(); buscarLista(); });
   });
   $('bt-iniciar').addEventListener('click', iniciar);
   $('bt-outro').addEventListener('click', iniciar);
@@ -421,6 +444,7 @@
   });
 
   pintarInicio();
+  buscarLista();
 })();
 </script>
 </body>
