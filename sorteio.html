@@ -117,6 +117,16 @@
   .bt.claro { background: #fff; color: var(--verde); }
   .bt.perigo { border-color: #A01620; color: #A01620; background: #fff; }
 
+  /* Prêmio da rodada e tela final do Natal */
+  .res-premio { font: 600 clamp(16px, 2vw, 22px)/1 var(--texto); letter-spacing: .24em; text-transform: uppercase; color: var(--destaque); margin: 0 0 14px; animation: sobe .8s .1s both; }
+  .res-premio:empty { display: none; }
+  .final-lista { list-style: none; margin: 34px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; width: min(860px, 100%); }
+  .final-lista li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; border-top: 1px solid rgba(219, 212, 196, .3); padding: 18px 6px 0; text-align: left; animation: sobe .8s both; }
+  .final-lista li:nth-child(2) { animation-delay: .5s; } .final-lista li:nth-child(3) { animation-delay: 1s; }
+  .final-lugar { font: 600 13px/1 var(--texto); letter-spacing: .24em; text-transform: uppercase; color: var(--destaque); }
+  .final-nome { font: 500 clamp(26px, 3.6vw, 46px)/1.1 var(--titulo); text-transform: uppercase; letter-spacing: .04em; margin-top: 8px; }
+  .final-num { font: 500 clamp(40px, 6vw, 76px)/1 var(--titulo); font-variant-numeric: tabular-nums; color: #fff; }
+
   @media (prefers-reduced-motion: reduce) {
     .grande, .parabens span, .contagem.bate, .num, .nome, .parabens, .num-rotulo, .res-acoes { animation: none; }
   }
@@ -159,6 +169,7 @@
 <!-- Resultado -->
 <section class="tela" id="t-resultado" aria-live="assertive">
   <p class="parabens" id="parabens"></p>
+  <p class="res-premio" id="res-premio"></p>
   <p class="num-rotulo">Número sorteado</p>
   <div class="num" id="res-num"></div>
   <p class="nome" id="res-nome"></p>
@@ -166,6 +177,14 @@
     <button class="mini" id="bt-outro" type="button">Sortear outro número</button>
     <button class="mini" id="bt-voltar" type="button">Voltar ao início</button>
   </div>
+</section>
+
+<!-- Ganhadores (Natal: 3 prêmios) -->
+<section class="tela" id="t-final" aria-live="polite">
+  <p class="sobre" id="final-sobre">Sorteio de Natal</p>
+  <h1>Ganhadores</h1>
+  <ol class="final-lista" id="final-lista"></ol>
+  <div class="res-acoes"><button class="mini" id="bt-final-voltar" type="button">Voltar ao início</button></div>
 </section>
 
 <!-- Participantes -->
@@ -193,6 +212,17 @@
   'use strict';
   var CHAVE = 'bw-sorteio';
   var NOMES = { aniversario: 'Sorteio de Aniversário', natal: 'Sorteio de Natal' };
+  // Natal: 3 prêmios, sorteados em ordem, e cada cliente só pode ganhar um.
+  var PREMIOS = {
+    natal: [
+      { lugar: '1º prêmio', valor: 'R$ 2.000,00' },
+      { lugar: '2º prêmio', valor: 'R$ 1.000,00' },
+      { lugar: '3º prêmio', valor: 'R$ 500,00' }
+    ]
+  };
+  function premios() { return PREMIOS[dados.tipo] || null; }
+  function proximoPremio() { var p = premios(); return p ? p[atual().ganhadores.length] || null : null; }
+  function acabou() { var p = premios(); return !!p && atual().ganhadores.length >= p.length; }
   var $ = function (id) { return document.getElementById(id); };
   var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -221,10 +251,20 @@
     });
     return { itens: itens, ruins: ruins, repetidos: repetidos };
   }
+  // Quem é o cliente: a chave que vem do sistema (mesmo celular) ou, na lista digitada, o nome.
+  function cliente(p) { return p.c || (p.nome ? p.nome.trim().toLowerCase() : 'n' + parseInt(p.n, 10)); }
+  function participantes() {
+    var a = atual(), chaves = {};
+    (a.chaves || []).forEach(function (x) { chaves[String(parseInt(x.n, 10))] = x.c; });
+    return lerLista(a.lista).itens.map(function (p) { var c = chaves[String(parseInt(p.n, 10))]; return c ? { n: p.n, nome: p.nome, c: c } : p; });
+  }
   function disponiveis() {
-    var ja = {};
-    atual().ganhadores.forEach(function (g) { ja[String(parseInt(g.n, 10))] = 1; });
-    return lerLista(atual().lista).itens.filter(function (p) { return !ja[String(parseInt(p.n, 10))]; });
+    if (acabou()) return [];
+    var ja = {}, gente = {}, umSo = !!premios();
+    atual().ganhadores.forEach(function (g) { ja[String(parseInt(g.n, 10))] = 1; if (g.c) gente[g.c] = 1; });
+    return participantes().filter(function (p) {
+      return !ja[String(parseInt(p.n, 10))] && !(umSo && gente[cliente(p)]);
+    });
   }
   // sorteio sem viés, com o gerador seguro do navegador
   function sortearIndice(total) {
@@ -235,7 +275,7 @@
 
   // ---------- telas ----------
   function tela(id) {
-    ['t-inicio', 't-rolando', 't-resultado'].forEach(function (t) { $(t).classList.toggle('ativa', t === id); });
+    ['t-inicio', 't-rolando', 't-resultado', 't-final'].forEach(function (t) { $(t).classList.toggle('ativa', t === id); });
   }
   // ---------- lista automática (vem do sistema da loja) ----------
   var API = 'https://whatsapp-production-5708cd4f.up.railway.app/sorteio/lista?tipo=';
@@ -250,6 +290,7 @@
       .then(function (j) {
         if (!j || !j.itens || j.tipo !== tipo) return;
         dados[tipo].lista = j.itens.map(function (p) { return p.n + ' - ' + p.nome; }).join('\n');
+        dados[tipo].chaves = j.itens.map(function (p) { return { n: p.n, c: p.c }; });
         dados[tipo].atualizado = j.atualizado;
         guardar();
         if (!rodando && tipo === dados.tipo && $('t-inicio').classList.contains('ativa') && !$('dlg').open) pintarInicio();
@@ -264,10 +305,15 @@
     document.body.classList.toggle('natal', dados.tipo === 'natal');
     document.querySelectorAll('.tipos button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tipo === dados.tipo)); });
     $('titulo').textContent = NOMES[dados.tipo];
-    $('premio').textContent = a.premio ? 'Prêmio: ' + a.premio : '';
-    $('bt-iniciar').disabled = !livres.length;
-    $('bt-iniciar').textContent = a.ganhadores.length ? 'Sortear outro número' : 'Iniciar sorteio';
+    var pr = premios(), prox = proximoPremio();
+    $('premio').textContent = a.premio ? 'Prêmio: ' + a.premio
+      : pr ? pr.map(function (x) { return x.lugar.replace(' prêmio', '') + ' ' + x.valor; }).join(' · ') : '';
+    $('bt-iniciar').disabled = acabou() ? false : !livres.length;
+    $('bt-iniciar').textContent = acabou() ? 'Ver os ganhadores'
+      : prox ? 'Sortear ' + prox.lugar + ' · ' + prox.valor
+      : a.ganhadores.length ? 'Sortear outro número' : 'Iniciar sorteio';
     $('conta').textContent = !todos.length ? 'Cadastre os números em "Participantes" para começar.'
+      : acabou() ? 'Os ' + pr.length + ' prêmios já foram sorteados.'
       : !livres.length ? 'Todos os ' + todos.length + ' números já foram sorteados.'
       : livres.length + (livres.length === 1 ? ' número concorrendo' : ' números concorrendo');
     if (todos.length && a.atualizado) $('conta').textContent += ' · lista atualizada às ' + hora(a.atualizado);
@@ -275,7 +321,7 @@
     a.ganhadores.forEach(function (g, i) {
       var li = document.createElement('li'), b = document.createElement('b');
       b.textContent = g.n;
-      li.append((i + 1) + 'º sorteado: ', b, g.nome ? ' · ' + g.nome : '');
+      li.append((g.lugar ? g.lugar + ' (' + g.valor + '): ' : (i + 1) + 'º sorteado: '), b, g.nome ? ' · ' + g.nome : '');
       ul.appendChild(li);
     });
     $('bt-som').setAttribute('aria-pressed', String(dados.som));
@@ -299,13 +345,15 @@
   // ---------- o sorteio ----------
   var rodando = false;
   function iniciar() {
+    if (acabou()) return mostrarFinal();
     var livres = disponiveis();
     if (rodando || !livres.length) return;
     rodando = true;
     var ganhador = livres[sortearIndice(livres.length)];   // decidido aqui; a animação é só suspense
     modoCeu('nada');
     tela('t-rolando');
-    $('roleta').hidden = true; $('contagem').hidden = false; $('rol-sobre').textContent = 'Prepare-se';
+    var prox = proximoPremio();
+    $('roleta').hidden = true; $('contagem').hidden = false; $('rol-sobre').textContent = prox ? 'Prepare-se · ' + prox.lugar : 'Prepare-se';
     var passos = calmo ? [] : ['3', '2', '1'];
     (function conta(i) {
       if (i >= passos.length) return girar(livres, ganhador);
@@ -318,7 +366,8 @@
   function girar(livres, ganhador) {
     var r = $('roleta');
     $('contagem').hidden = true; r.hidden = false; r.classList.add('gira');
-    $('rol-sobre').innerHTML = 'Sorteando<span class="pontos"></span>';
+    var prox = proximoPremio();
+    $('rol-sobre').innerHTML = 'Sorteando' + (prox ? ' o ' + prox.lugar + ' · ' + prox.valor : '') + '<span class="pontos"></span>';
     var inicio = performance.now(), total = calmo ? 600 : 7000;
     (function gira() {
       var p = (performance.now() - inicio) / total;
@@ -330,19 +379,38 @@
     })();
   }
   function revelar(g) {
-    atual().ganhadores.push({ n: g.n, nome: g.nome, quando: new Date().toISOString() });
+    var prox = proximoPremio();
+    atual().ganhadores.push({ n: g.n, nome: g.nome, c: cliente(g), lugar: prox ? prox.lugar : '', valor: prox ? prox.valor : '', quando: new Date().toISOString() });
     guardar();
+    $('res-premio').textContent = prox ? prox.lugar + ' · ' + prox.valor : '';
     var pb = $('parabens'); pb.textContent = '';
     'Parabéns!'.split('').forEach(function (letra, i) {
       var s = document.createElement('span'); s.textContent = letra; s.style.animationDelay = (i * .08) + 's'; pb.appendChild(s);
     });
     $('res-num').textContent = g.n;
     $('res-nome').textContent = g.nome;
-    $('bt-outro').hidden = !disponiveis().length;
+    var seguinte = proximoPremio();
+    $('bt-outro').hidden = !acabou() && !disponiveis().length;
+    $('bt-outro').textContent = acabou() ? 'Ver os ' + premios().length + ' ganhadores'
+      : seguinte ? 'Sortear ' + seguinte.lugar + ' · ' + seguinte.valor : 'Sortear outro número';
     tela('t-resultado');
     fanfarra();
     modoCeu('festa');
     rodando = false;
+  }
+
+  function mostrarFinal() {
+    var ol = $('final-lista'); ol.textContent = '';
+    $('final-sobre').textContent = NOMES[dados.tipo];
+    atual().ganhadores.forEach(function (g) {
+      var li = document.createElement('li'), esq = document.createElement('div'), lugar = document.createElement('div'),
+          nome = document.createElement('div'), num = document.createElement('div');
+      lugar.className = 'final-lugar'; lugar.textContent = (g.lugar || '') + (g.valor ? ' · ' + g.valor : '');
+      nome.className = 'final-nome'; nome.textContent = g.nome || '—';
+      num.className = 'final-num'; num.textContent = g.n;
+      esq.append(lugar, nome); li.append(esq, num); ol.appendChild(li);
+    });
+    tela('t-final'); modoCeu('festa'); fanfarra();
   }
 
   // ---------- céu: brilho, neve, fogos e confete ----------
@@ -437,6 +505,7 @@
   });
   $('bt-iniciar').addEventListener('click', iniciar);
   $('bt-outro').addEventListener('click', iniciar);
+  $('bt-final-voltar').addEventListener('click', function () { tela('t-inicio'); pintarInicio(); });
   $('bt-voltar').addEventListener('click', function () { tela('t-inicio'); pintarInicio(); });
   $('bt-som').addEventListener('click', function () { dados.som = !dados.som; guardar(); $('bt-som').setAttribute('aria-pressed', String(dados.som)); if (dados.som) bip(660, .15, .08); });
   $('bt-tela').addEventListener('click', function () {
