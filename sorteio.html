@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteio · Buffalo Wear</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#002118">
+<link rel="icon" href="img/simbolo-positivo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #002118; --verde-2: #0A3528; --creme: #DBD4C4; --areia: #8C7A5B; --ouro: #E3C27A;
+    --destaque: var(--ouro);
+    --titulo: "Jost", "Futura", system-ui, sans-serif;
+    --texto: "Montserrat", system-ui, sans-serif;
+  }
+  body.natal { --destaque: #FF6B6B; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--verde); color: var(--creme); font-family: var(--texto);
+    overflow: hidden; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(ellipse at 50% 35%, var(--verde-2) 0%, var(--verde) 65%);
+  }
+  canvas#ceu { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .barra {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center;
+    justify-content: space-between; padding: 14px clamp(16px, 3vw, 40px);
+  }
+  .barra img { height: 46px; display: block; }
+  .barra-acoes { display: flex; gap: 8px; }
+  .mini {
+    font: 500 12px/1 var(--texto); letter-spacing: .12em; text-transform: uppercase; color: var(--creme);
+    background: transparent; border: 1px solid rgba(219, 212, 196, .35); padding: 10px 14px; cursor: pointer;
+  }
+  .mini:hover, .mini:focus-visible { background: rgba(219, 212, 196, .12); outline: none; }
+  .mini[aria-pressed="false"] { opacity: .55; }
+
+  .tela {
+    position: fixed; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 90px 24px 40px;
+  }
+  .tela.ativa { display: flex; }
+  .sobre { font: 500 13px/1 var(--texto); letter-spacing: .32em; text-transform: uppercase; color: var(--destaque); margin: 0 0 22px; }
+  h1 { font: 500 clamp(40px, 8vw, 104px)/1 var(--titulo); letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+  .premio { font: 400 clamp(16px, 2vw, 22px)/1.4 var(--texto); margin: 22px 0 0; min-height: 1.4em; }
+  .tipos { display: flex; gap: 0; margin: 0 0 40px; border: 1px solid rgba(219, 212, 196, .35); }
+  .tipos button {
+    font: 500 13px/1 var(--texto); letter-spacing: .16em; text-transform: uppercase; color: var(--creme);
+    background: transparent; border: 0; padding: 14px 26px; cursor: pointer;
+  }
+  .tipos button[aria-pressed="true"] { background: var(--creme); color: var(--verde); }
+  .grande {
+    margin-top: 46px; font: 600 clamp(16px, 1.6vw, 20px)/1 var(--texto); letter-spacing: .2em; text-transform: uppercase;
+    color: var(--verde); background: var(--creme); border: 0; padding: 24px 56px; cursor: pointer;
+    transition: transform .2s, background .2s; animation: pulsa 2.4s ease-in-out infinite;
+  }
+  .grande:hover, .grande:focus-visible { background: #fff; transform: scale(1.04); outline: none; }
+  .grande:disabled { opacity: .4; cursor: not-allowed; animation: none; transform: none; background: var(--creme); }
+  @keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(219, 212, 196, .45); } 60% { box-shadow: 0 0 0 22px rgba(219, 212, 196, 0); } }
+  .conta { margin: 22px 0 0; font-size: 14px; opacity: .8; }
+  .ganhadores { margin: 26px 0 0; padding: 0; list-style: none; font-size: 14px; max-height: 18vh; overflow: auto; }
+  .ganhadores li { padding: 4px 0; }
+  .ganhadores b { color: var(--destaque); font-weight: 600; }
+
+  /* Sorteando */
+  .contagem { font: 500 clamp(120px, 26vw, 320px)/1 var(--titulo); }
+  .contagem.bate { animation: bate .8s ease-out; }
+  @keyframes bate { 0% { transform: scale(1.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .roleta {
+    font: 500 clamp(110px, 24vw, 300px)/1 var(--titulo); letter-spacing: .02em; font-variant-numeric: tabular-nums;
+    min-width: 3ch; padding: 0 .2em; border-top: 1px solid rgba(219, 212, 196, .3); border-bottom: 1px solid rgba(219, 212, 196, .3);
+  }
+  .roleta.gira { filter: blur(1.2px); }
+  .pontos::after { content: ''; animation: pontos 1.2s steps(4) infinite; }
+  @keyframes pontos { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+  /* Resultado */
+  .parabens {
+    font: 600 clamp(34px, 6.4vw, 88px)/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--destaque);
+    margin: 0 0 10px; animation: sobe .8s .2s both;
+  }
+  .parabens span { display: inline-block; animation: onda 1.6s ease-in-out infinite; }
+  @keyframes onda { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.14em); } }
+  .num-rotulo { font: 500 13px/1 var(--texto); letter-spacing: .32em; text-transform: uppercase; margin: 18px 0 6px; opacity: .8; animation: sobe .8s .5s both; }
+  .num {
+    font: 500 clamp(110px, 22vw, 280px)/.95 var(--titulo); font-variant-numeric: tabular-nums; color: #fff;
+    animation: estoura .9s cubic-bezier(.2, 1.5, .4, 1) both; text-shadow: 0 0 60px rgba(227, 194, 122, .45);
+  }
+  .nome { font: 500 clamp(30px, 5.4vw, 76px)/1.1 var(--titulo); letter-spacing: .04em; text-transform: uppercase; margin: 14px 0 0; animation: sobe .9s .9s both; }
+  .nome:empty { display: none; }
+  .res-acoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 44px; animation: sobe .8s 2.2s both; }
+  @keyframes estoura { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes sobe { 0% { transform: translateY(26px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+  /* Participantes */
+  dialog {
+    width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; padding: 0; background: #fff; color: var(--verde);
+    font-family: var(--texto);
+  }
+  dialog::backdrop { background: rgba(0, 20, 14, .78); }
+  .dlg { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .dlg h2 { font: 500 24px/1.1 var(--titulo); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+  .dlg p { margin: 0; font-size: 14px; line-height: 1.5; }
+  .dlg label { font: 600 12px/1 var(--texto); letter-spacing: .12em; text-transform: uppercase; }
+  .dlg input[type=text], .dlg textarea {
+    width: 100%; font: 400 15px/1.5 var(--texto); color: var(--verde); border: 1px solid rgba(0, 33, 24, .35); padding: 12px; border-radius: 0; background: #fff;
+  }
+  .dlg textarea { height: 38vh; min-height: 180px; resize: vertical; font-variant-numeric: tabular-nums; }
+  .dlg .aviso-lista { font-size: 13px; min-height: 1.5em; }
+  .dlg .aviso-lista.erro { color: #A01620; font-weight: 600; }
+  .dlg-acoes { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+  .bt { font: 600 12px/1 var(--texto); letter-spacing: .14em; text-transform: uppercase; padding: 15px 22px; cursor: pointer; border: 1px solid var(--verde); background: var(--verde); color: #fff; }
+  .bt.claro { background: #fff; color: var(--verde); }
+  .bt.perigo { border-color: #A01620; color: #A01620; background: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grande, .parabens span, .contagem.bate, .num, .nome, .parabens, .num-rotulo, .res-acoes { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ceu" aria-hidden="true"></canvas>
+
+<div class="barra">
+  <img src="img/logo-negativo.svg" alt="Buffalo Wear">
+  <div class="barra-acoes">
+    <button class="mini" id="bt-som" type="button" aria-pressed="true">Som</button>
+    <button class="mini" id="bt-tela" type="button">Tela cheia</button>
+    <button class="mini" id="bt-lista" type="button">Participantes</button>
+  </div>
+</div>
+
+<!-- Abertura -->
+<main class="tela ativa" id="t-inicio">
+  <div class="tipos" role="group" aria-label="Qual sorteio">
+    <button type="button" data-tipo="aniversario" aria-pressed="true">Aniversário</button>
+    <button type="button" data-tipo="natal" aria-pressed="false">Natal</button>
+  </div>
+  <p class="sobre">Buffalo Wear apresenta</p>
+  <h1 id="titulo">Sorteio de Aniversário</h1>
+  <p class="premio" id="premio"></p>
+  <button class="grande" id="bt-iniciar" type="button">Iniciar sorteio</button>
+  <p class="conta" id="conta"></p>
+  <ul class="ganhadores" id="ganhadores" aria-label="Já sorteados"></ul>
+</main>
+
+<!-- Sorteando -->
+<section class="tela" id="t-rolando" aria-live="off">
+  <p class="sobre" id="rol-sobre">Prepare-se</p>
+  <div class="contagem" id="contagem" hidden></div>
+  <div class="roleta" id="roleta" hidden>000</div>
+</section>
+
+<!-- Resultado -->
+<section class="tela" id="t-resultado" aria-live="assertive">
+  <p class="parabens" id="parabens"></p>
+  <p class="num-rotulo">Número sorteado</p>
+  <div class="num" id="res-num"></div>
+  <p class="nome" id="res-nome"></p>
+  <div class="res-acoes">
+    <button class="mini" id="bt-outro" type="button">Sortear outro número</button>
+    <button class="mini" id="bt-voltar" type="button">Voltar ao início</button>
+  </div>
+</section>
+
+<!-- Participantes -->
+<dialog id="dlg">
+  <form class="dlg" method="dialog" id="form-lista">
+    <h2 id="dlg-titulo">Participantes</h2>
+    <p>Um participante por linha: <b>número</b> e depois o <b>nome</b>. Quem tem mais de um número aparece em mais de uma linha. A lista fica guardada só neste aparelho, não vai para a internet.</p>
+    <label for="campo-premio">Prêmio (opcional, aparece na abertura)</label>
+    <input type="text" id="campo-premio" maxlength="120" autocomplete="off">
+    <label for="campo-lista">Números e nomes</label>
+    <textarea id="campo-lista" spellcheck="false" placeholder="001 - Nome do cliente&#10;002 - Nome do cliente&#10;003 - Nome do cliente"></textarea>
+    <div class="aviso-lista" id="aviso-lista"></div>
+    <div class="dlg-acoes">
+      <button class="bt perigo" type="button" id="bt-limpar">Apagar sorteados</button>
+      <span style="display:flex;gap:10px">
+        <button class="bt claro" type="button" id="bt-cancelar">Cancelar</button>
+        <button class="bt" type="submit">Salvar</button>
+      </span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var CHAVE = 'bw-sorteio';
+  var NOMES = { aniversario: 'Sorteio de Aniversário', natal: 'Sorteio de Natal' };
+  var $ = function (id) { return document.getElementById(id); };
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- dados (ficam só neste aparelho) ----------
+  var dados = { tipo: 'aniversario', som: true, aniversario: novo(), natal: novo() };
+  function novo() { return { lista: '', premio: '', ganhadores: [] }; }
+  try {
+    var g = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+    if (g && g.aniversario && g.natal) dados = g;
+  } catch (e) {}
+  function guardar() { try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {} }
+  function atual() { return dados[dados.tipo]; }
+
+  // "012 - Fulano", "12; Fulano", "12 Fulano", "12<tab>Fulano" ou só "12"
+  function lerLista(txt) {
+    var itens = [], ruins = [], vistos = {}, repetidos = [];
+    String(txt || '').split(/\r?\n/).forEach(function (linha, i) {
+      var l = linha.trim();
+      if (!l) return;
+      var m = l.match(/^(\d+)\s*[-–—;,:.|\t]?\s*(.*)$/);
+      if (!m) { ruins.push(i + 1); return; }
+      var chave = String(parseInt(m[1], 10));
+      if (vistos[chave]) { repetidos.push(m[1]); return; }
+      vistos[chave] = 1;
+      itens.push({ n: m[1], nome: m[2].trim() });
+    });
+    return { itens: itens, ruins: ruins, repetidos: repetidos };
+  }
+  function disponiveis() {
+    var ja = {};
+    atual().ganhadores.forEach(function (g) { ja[String(parseInt(g.n, 10))] = 1; });
+    return lerLista(atual().lista).itens.filter(function (p) { return !ja[String(parseInt(p.n, 10))]; });
+  }
+  // sorteio sem viés, com o gerador seguro do navegador
+  function sortearIndice(total) {
+    var limite = Math.floor(4294967296 / total) * total, v = new Uint32Array(1);
+    do { crypto.getRandomValues(v); } while (v[0] >= limite);
+    return v[0] % total;
+  }
+
+  // ---------- telas ----------
+  function tela(id) {
+    ['t-inicio', 't-rolando', 't-resultado'].forEach(function (t) { $(t).classList.toggle('ativa', t === id); });
+  }
+  function pintarInicio() {
+    var a = atual(), todos = lerLista(a.lista).itens, livres = disponiveis();
+    document.body.classList.toggle('natal', dados.tipo === 'natal');
+    document.querySelectorAll('.tipos button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tipo === dados.tipo)); });
+    $('titulo').textContent = NOMES[dados.tipo];
+    $('premio').textContent = a.premio ? 'Prêmio: ' + a.premio : '';
+    $('bt-iniciar').disabled = !livres.length;
+    $('bt-iniciar').textContent = a.ganhadores.length ? 'Sortear outro número' : 'Iniciar sorteio';
+    $('conta').textContent = !todos.length ? 'Cadastre os números em "Participantes" para começar.'
+      : !livres.length ? 'Todos os ' + todos.length + ' números já foram sorteados.'
+      : livres.length + (livres.length === 1 ? ' número concorrendo' : ' números concorrendo');
+    var ul = $('ganhadores'); ul.textContent = '';
+    a.ganhadores.forEach(function (g, i) {
+      var li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = g.n;
+      li.append((i + 1) + 'º sorteado: ', b, g.nome ? ' · ' + g.nome : '');
+      ul.appendChild(li);
+    });
+    $('bt-som').setAttribute('aria-pressed', String(dados.som));
+    modoCeu(dados.tipo === 'natal' ? 'neve' : 'brilho');
+  }
+
+  // ---------- som (bipes simples, sem arquivo) ----------
+  var audio = null;
+  function bip(freq, dur, vol, tipo) {
+    if (!dados.som) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = tipo || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  function fanfarra() { [523, 659, 784, 1047, 1319].forEach(function (f, i) { setTimeout(function () { bip(f, .5, .12); }, i * 130); }); }
+
+  // ---------- o sorteio ----------
+  var rodando = false;
+  function iniciar() {
+    var livres = disponiveis();
+    if (rodando || !livres.length) return;
+    rodando = true;
+    var ganhador = livres[sortearIndice(livres.length)];   // decidido aqui; a animação é só suspense
+    modoCeu('nada');
+    tela('t-rolando');
+    $('roleta').hidden = true; $('contagem').hidden = false; $('rol-sobre').textContent = 'Prepare-se';
+    var passos = calmo ? [] : ['3', '2', '1'];
+    (function conta(i) {
+      if (i >= passos.length) return girar(livres, ganhador);
+      var c = $('contagem'); c.textContent = passos[i];
+      c.classList.remove('bate'); void c.offsetWidth; c.classList.add('bate');
+      bip(440, .25, .1);
+      setTimeout(function () { conta(i + 1); }, 900);
+    })(0);
+  }
+  function girar(livres, ganhador) {
+    var r = $('roleta');
+    $('contagem').hidden = true; r.hidden = false; r.classList.add('gira');
+    $('rol-sobre').innerHTML = 'Sorteando<span class="pontos"></span>';
+    var inicio = performance.now(), total = calmo ? 600 : 7000;
+    (function gira() {
+      var p = (performance.now() - inicio) / total;
+      if (p >= 1) { r.classList.remove('gira'); r.textContent = ganhador.n; return setTimeout(function () { revelar(ganhador); }, calmo ? 0 : 900); }
+      r.textContent = livres[Math.floor(Math.random() * livres.length)].n;
+      if (p > .75) r.classList.remove('gira');
+      bip(700 + Math.random() * 300, .05, .04, 'square');
+      setTimeout(gira, 45 + Math.pow(p, 3.2) * 520);    // começa rápido e vai freando
+    })();
+  }
+  function revelar(g) {
+    atual().ganhadores.push({ n: g.n, nome: g.nome, quando: new Date().toISOString() });
+    guardar();
+    var pb = $('parabens'); pb.textContent = '';
+    'Parabéns!'.split('').forEach(function (letra, i) {
+      var s = document.createElement('span'); s.textContent = letra; s.style.animationDelay = (i * .08) + 's'; pb.appendChild(s);
+    });
+    $('res-num').textContent = g.n;
+    $('res-nome').textContent = g.nome;
+    $('bt-outro').hidden = !disponiveis().length;
+    tela('t-resultado');
+    fanfarra();
+    modoCeu('festa');
+    rodando = false;
+  }
+
+  // ---------- céu: brilho, neve, fogos e confete ----------
+  var cv = $('ceu'), cx = cv.getContext('2d'), L = 0, A = 0, modo = 'brilho', pts = [], proximo = 0, festaDesde = 0;
+  function medir() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth; A = window.innerHeight; cv.width = L * d; cv.height = A * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  window.addEventListener('resize', medir); medir();
+  function cores() {
+    return document.body.classList.contains('natal')
+      ? ['#D8323C', '#FFFFFF', '#DBD4C4', '#E3C27A', '#2E8B57']
+      : ['#E3C27A', '#FFFFFF', '#DBD4C4', '#F2DDA6', '#8C7A5B'];
+  }
+  function modoCeu(m) { if (m !== modo) { modo = m; pts = []; proximo = 0; festaDesde = performance.now(); } }
+  function fogo(x, y) {
+    var c = cores(), cor = c[Math.floor(Math.random() * c.length)], n = 70 + Math.floor(Math.random() * 50), forca = 5 + Math.random() * 6;
+    for (var i = 0; i < n; i++) {
+      var ang = Math.PI * 2 * i / n + Math.random() * .2, v = forca * (.45 + Math.random() * .65);
+      pts.push({ t: 'f', x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 1, some: .009 + Math.random() * .012, cor: cor, r: 1.8 + Math.random() * 2 });
+    }
+    bip(120 + Math.random() * 80, .35, .05, 'sawtooth');
+  }
+  function confete(q) {
+    var c = cores();
+    for (var i = 0; i < q; i++) pts.push({ t: 'c', x: Math.random() * L, y: -20 - Math.random() * A * .4, vx: -1 + Math.random() * 2, vy: 2 + Math.random() * 3.5,
+      w: 6 + Math.random() * 8, h: 10 + Math.random() * 10, g: Math.random() * 6.28, vg: -.15 + Math.random() * .3, cor: c[Math.floor(Math.random() * c.length)], vida: 1, some: 0 });
+  }
+  function quadro(agora) {
+    requestAnimationFrame(quadro);
+    cx.clearRect(0, 0, L, A);
+    if (calmo || modo === 'nada') return;
+    while (modo === 'brilho' && pts.length < 60) pts.push({ t: 'b', x: Math.random() * L, y: Math.random() * A, r: .6 + Math.random() * 1.6, fase: Math.random() * 6.28, v: .01 + Math.random() * .02, vida: 1, some: 0 });
+    while (modo === 'neve' && pts.length < 130) pts.push({ t: 'n', x: Math.random() * L, y: pts.length < 100 && !proximo ? Math.random() * A : -10, r: 1 + Math.random() * 2.8, vy: .5 + Math.random() * 1.3, fase: Math.random() * 6.28, vida: 1, some: 0 });
+    if (modo === 'neve') proximo = 1;
+    if (modo === 'festa' && agora > proximo) {
+      var forte = agora - festaDesde < 14000;                 // 14 s de festa forte, depois segue mais calmo
+      fogo(L * (.12 + Math.random() * .76), A * (.12 + Math.random() * .42));
+      if (forte && Math.random() < .5) fogo(L * (.12 + Math.random() * .76), A * (.12 + Math.random() * .42));
+      if (forte) confete(14);
+      proximo = agora + (forte ? 320 + Math.random() * 380 : 1300 + Math.random() * 1200);
+    }
+    for (var i = pts.length - 1; i >= 0; i--) {
+      var p = pts[i];
+      if (p.t === 'f') {
+        p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy = p.vy * .985 + .035; p.vida -= p.some;
+        cx.globalAlpha = Math.max(p.vida, 0); cx.fillStyle = p.cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.28); cx.fill();
+      } else if (p.t === 'c') {
+        p.x += p.vx + Math.sin(p.g) * .8; p.y += p.vy; p.g += p.vg; if (p.y > A + 30) p.vida = 0;
+        cx.globalAlpha = .95; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.g); cx.fillStyle = p.cor; cx.fillRect(-p.w / 2, -p.h / 2 * Math.cos(p.g * 2), p.w, p.h * Math.cos(p.g * 2)); cx.restore();
+      } else if (p.t === 'n') {
+        p.y += p.vy; p.fase += .02; p.x += Math.sin(p.fase) * .5; if (p.y > A + 10) { p.y = -10; p.x = Math.random() * L; }
+        cx.globalAlpha = .75; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.28); cx.fill();
+      } else {
+        p.fase += p.v; cx.globalAlpha = .12 + (Math.sin(p.fase) + 1) * .22; cx.fillStyle = '#E3C27A'; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.28); cx.fill();
+      }
+      if (p.vida <= 0) pts.splice(i, 1);
+    }
+    cx.globalAlpha = 1;
+  }
+  requestAnimationFrame(quadro);
+
+  // ---------- participantes ----------
+  function conferir() {
+    var r = lerLista($('campo-lista').value), av = $('aviso-lista'), partes = [r.itens.length + ' número(s) válido(s).'];
+    if (r.ruins.length) partes.push('Linha(s) sem número no começo: ' + r.ruins.slice(0, 8).join(', ') + (r.ruins.length > 8 ? '…' : '') + '.');
+    if (r.repetidos.length) partes.push('Número(s) repetido(s), ficou só o primeiro: ' + r.repetidos.slice(0, 8).join(', ') + (r.repetidos.length > 8 ? '…' : '') + '.');
+    av.textContent = partes.join(' ');
+    av.classList.toggle('erro', !!(r.ruins.length || r.repetidos.length));
+  }
+  $('bt-lista').addEventListener('click', function () {
+    if (rodando) return;
+    $('dlg-titulo').textContent = 'Participantes · ' + (dados.tipo === 'natal' ? 'Natal' : 'Aniversário');
+    $('campo-lista').value = atual().lista; $('campo-premio').value = atual().premio;
+    $('bt-limpar').hidden = !atual().ganhadores.length;
+    conferir(); $('dlg').showModal();
+  });
+  $('campo-lista').addEventListener('input', conferir);
+  $('bt-cancelar').addEventListener('click', function () { $('dlg').close(); });
+  $('form-lista').addEventListener('submit', function () {
+    atual().lista = $('campo-lista').value; atual().premio = $('campo-premio').value.trim();
+    guardar(); tela('t-inicio'); pintarInicio();
+  });
+  $('bt-limpar').addEventListener('click', function () {
+    if (!confirm('Apagar a lista de já sorteados deste sorteio? Os números voltam a concorrer.')) return;
+    atual().ganhadores = []; guardar(); $('bt-limpar').hidden = true; pintarInicio();
+  });
+
+  // ---------- botões ----------
+  document.querySelectorAll('.tipos button').forEach(function (b) {
+    b.addEventListener('click', function () { dados.tipo = b.dataset.tipo; guardar(); pintarInicio(); });
+  });
+  $('bt-iniciar').addEventListener('click', iniciar);
+  $('bt-outro').addEventListener('click', iniciar);
+  $('bt-voltar').addEventListener('click', function () { tela('t-inicio'); pintarInicio(); });
+  $('bt-som').addEventListener('click', function () { dados.som = !dados.som; guardar(); $('bt-som').setAttribute('aria-pressed', String(dados.som)); if (dados.som) bip(660, .15, .08); });
+  $('bt-tela').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  pintarInicio();
+})();
+</script>
+</body>
+</html>
