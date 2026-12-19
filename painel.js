@@ -23,10 +23,11 @@
 
   // ---------- Dados de exemplo (só na demonstração) ----------
   var EX_CLIENTE = {
-    id: 'ex', nome: 'Cliente Exemplo', cpf: '00000000000', celular: '37900000000', email: '', tem_conta: true, saldo: 37.3, proximo: '2027-02-28',
+    id: 'ex', nome: 'Cliente Exemplo', cpf: '00000000000', celular: '37900000000', email: '', tem_conta: true, saldo: 67.3, proximo: '2026-12-31',
     creditos: [
-      { compra: '2026-12-03', valor: 173, cashback: 17.3, vence: '2027-02-28', usado: 0 },
-      { compra: '2026-12-01', valor: 350, cashback: 35, vence: '2027-02-28', usado: 15 }
+      { compra: '2026-12-03', valor: 173, cashback: 17.3, vence: '2027-02-28', usado: 0, limite: 25 },
+      { compra: '2026-12-01', valor: 350, cashback: 35, vence: '2027-02-28', usado: 15, limite: 25 },
+      { compra: '2026-11-20', valor: 300, cashback: 30, vence: '2026-12-31', usado: 0, limite: 20 }
     ],
     compras: [
       { data: '2026-12-03', valor: 188, usado: 15, numero: 2, itens: 'Polo Piquet · Marinho · M' },
@@ -103,18 +104,38 @@
     return { chave: 'disponivel', texto: 'Disponível' };
   }
 
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function calcular() {
     var c = estado.cliente, alvo = $('#cl-resposta');
     var valor = numero($('#cl-valor').value);
     estado.pode = 0;
     if (!c || !valor || valor <= 0) { alvo.textContent = 'Digite o valor para ver quanto dá para usar.'; return; }
-    var pct = estado.regra ? Number(estado.regra.limite_uso) : 0;
-    var limite = Math.floor(valor * pct) / 100;
-    var pode = Math.min(limite, Number(c.saldo));
+    // Cada cashback segue o limite do mês em que foi gerado (ex.: novembro 20%, dezembro 25%).
+    var padrao = estado.regra ? Number(estado.regra.limite_uso) : 0, porMes = {}, grupos = [];
+    (c.creditos || []).forEach(function (k) {
+      var resta = Math.round((Number(k.cashback) - Number(k.usado)) * 100) / 100;
+      if (resta <= 0.004 || diasAte(k.vence) < 0) return;
+      var mes = String(k.compra).slice(0, 7);
+      if (!porMes[mes]) { porMes[mes] = { mes: mes, limite: k.limite != null ? Number(k.limite) : padrao, saldo: 0, usa: 0 }; grupos.push(porMes[mes]); }
+      porMes[mes].saldo = Math.round((porMes[mes].saldo + resta) * 100) / 100;
+    });
+    if (!grupos.length && Number(c.saldo) > 0) grupos.push({ mes: '', limite: padrao, saldo: Number(c.saldo), usa: 0 });
+    // Do limite menor para o maior: o total nunca passa do maior limite, e cada mês nunca passa do seu.
+    grupos.sort(function (a, b) { return a.limite - b.limite || (a.mes < b.mes ? -1 : 1); });
+    var pode = 0;
+    grupos.forEach(function (g) {
+      g.teto = Math.floor(valor * g.limite) / 100;
+      g.usa = Math.max(0, Math.round(Math.min(g.saldo, g.teto - pode) * 100) / 100);
+      pode = Math.round((pode + g.usa) * 100) / 100;
+    });
+    pode = Math.min(pode, Number(c.saldo));
     estado.pode = pode;
     if (pode > 0) $('#bx-valor').value = pode.toFixed(2).replace('.', ',');
+    var linhas = grupos.map(function (g) {
+      return 'Cashback' + (g.mes ? ' de ' + MESES[Number(g.mes.slice(5)) - 1] : '') + ' (até ' + g.limite + '% da compra, ' + dinheiro(g.teto) + '): usa <strong>' + dinheiro(g.usa) + '</strong> de ' + dinheiro(g.saldo) + ' de saldo.';
+    }).join('<br>');
     alvo.innerHTML = pode > 0
-      ? 'Pode usar <strong>' + dinheiro(pode) + '</strong>. O cliente paga ' + dinheiro(valor - pode) + '.<br><span>Limite de ' + pct + '% desta compra: ' + dinheiro(limite) + '. Saldo: ' + dinheiro(c.saldo) + '.</span>'
+      ? 'Pode usar <strong>' + dinheiro(pode) + '</strong>. O cliente paga ' + dinheiro(valor - pode) + '.<br><span>' + linhas + '</span>'
       : 'Este cliente não tem saldo para usar agora.';
   }
 
@@ -129,8 +150,8 @@
     $('#fc-creditos').innerHTML = c.creditos.map(function (k) {
       var s = situacao(k);
       return '<tr><td>' + dataBR(k.compra) + '</td><td>' + dinheiro(k.valor) + '</td><td>' + dinheiro(k.cashback) + '</td><td>' + dinheiro(k.usado) +
-        '</td><td>' + dataBR(k.vence) + '</td><td><span class="etiqueta ' + s.chave + '">' + esc(s.texto) + '</span></td></tr>';
-    }).join('') || '<tr><td colspan="6">Nenhum cashback gerado ainda.</td></tr>';
+        '</td><td>' + dataBR(k.vence) + '</td><td>' + (k.limite != null ? Number(k.limite) + '% da compra' : '') + '</td><td><span class="etiqueta ' + s.chave + '">' + esc(s.texto) + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="7">Nenhum cashback gerado ainda.</td></tr>';
     $('#fc-compras').innerHTML = c.compras.map(function (p) {
       return '<li><span class="data">' + dataBR(p.data) + '</span><span class="itens">' + esc(p.itens) +
         (Number(p.usado) > 0 ? ' <em>(usou ' + dinheiro(p.usado) + ' de cashback)</em>' : '') + '</span><span class="valor">' + dinheiro(p.valor) + '</span></li>';
